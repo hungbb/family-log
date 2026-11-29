@@ -1,4 +1,5 @@
 import {
+  CheckOutlined,
   ControlOutlined,
   LogoutOutlined,
   MenuFoldOutlined,
@@ -10,12 +11,17 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
 import { useAuth } from '../../hooks/useAuth';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useSuperAdmin } from '../../hooks/useSuperAdmin';
-import { SUPPORTED_LOCALES } from '../../i18n';
+import { SUPPORTED_LOCALES, type SupportedLocale } from '../../i18n';
 
 import { ClanSwitcher } from './ClanSwitcher';
 import { NotificationBell } from './NotificationBell';
 import { AccountButton, TopBar as Bar, TopBarSpacer, UserName } from './styles';
+import { COMPACT_TOP_BAR_QUERY } from './viewport';
+
+/** Menu keys for the language items the account menu carries on a phone. */
+const LOCALE_KEY_PREFIX = 'locale:';
 
 interface TopBarProps {
   collapsed: boolean;
@@ -29,13 +35,36 @@ interface TopBarProps {
  * person wants from it — their profile, and the way out. The clan switcher is real from Phase 2,
  * and the bell from Phase 6: claim decisions are the first thing that happens to somebody while
  * they are looking at another screen.
+ *
+ * On a phone (`COMPACT_TOP_BAR_QUERY`) the language switch moves into the account menu: inline it
+ * is 150 px, and with it the bar was wider than the screen and the account menu was pushed off it.
  */
 export function AppTopBar({ collapsed, onToggleSidebar }: TopBarProps) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { user, endSession } = useAuth();
   const { isSuperAdmin } = useSuperAdmin();
-  const currentLocale = SUPPORTED_LOCALES.find((locale) => i18n.language.startsWith(locale));
+  const compact = useMediaQuery(COMPACT_TOP_BAR_QUERY);
+  const currentLocale: SupportedLocale =
+    SUPPORTED_LOCALES.find((locale) => i18n.language.startsWith(locale)) ?? SUPPORTED_LOCALES[0];
+
+  const languageItems = compact
+    ? [
+        { type: 'divider' as const },
+        {
+          type: 'group' as const,
+          key: 'language',
+          label: t('language.label'),
+          children: SUPPORTED_LOCALES.map((locale) => ({
+            key: `${LOCALE_KEY_PREFIX}${locale}`,
+            // A tick rather than a selected highlight, which reads as hover on a touch screen.
+            icon: locale === currentLocale ? <CheckOutlined /> : <span aria-hidden />,
+            label: t(`language.${locale}`),
+            lang: locale,
+          })),
+        },
+      ]
+    : [];
 
   return (
     <Bar>
@@ -52,18 +81,20 @@ export function AppTopBar({ collapsed, onToggleSidebar }: TopBarProps) {
 
       <NotificationBell />
 
-      <Segmented
-        size="small"
-        aria-label={t('language.label')}
-        value={currentLocale ?? SUPPORTED_LOCALES[0]}
-        onChange={(value) => {
-          void i18n.changeLanguage(value);
-        }}
-        options={SUPPORTED_LOCALES.map((locale) => ({
-          value: locale,
-          label: t(`language.${locale}`),
-        }))}
-      />
+      {!compact && (
+        <Segmented
+          size="small"
+          aria-label={t('language.label')}
+          value={currentLocale}
+          onChange={(value) => {
+            void i18n.changeLanguage(value);
+          }}
+          options={SUPPORTED_LOCALES.map((locale) => ({
+            value: locale,
+            label: t(`language.${locale}`),
+          }))}
+        />
+      )}
 
       <Dropdown
         trigger={['click']}
@@ -74,10 +105,15 @@ export function AppTopBar({ collapsed, onToggleSidebar }: TopBarProps) {
             ...(isSuperAdmin
               ? [{ key: 'admin', icon: <ControlOutlined />, label: t('shell.administration') }]
               : []),
+            ...languageItems,
             { type: 'divider' as const },
             { key: 'signOut', icon: <LogoutOutlined />, label: t('shell.signOut'), danger: true },
           ],
           onClick: ({ key }) => {
+            if (key.startsWith(LOCALE_KEY_PREFIX)) {
+              void i18n.changeLanguage(key.slice(LOCALE_KEY_PREFIX.length));
+              return;
+            }
             if (key === 'profile') {
               void navigate('/me');
             }

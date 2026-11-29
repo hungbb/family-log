@@ -1,11 +1,11 @@
 import { DownOutlined, PlusOutlined, TeamOutlined } from '@ant-design/icons';
-import { Dropdown, Space } from 'antd';
+import { Dropdown } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
 
 import { useActiveClan } from '../../hooks/useActiveClan';
 
-import { SwitcherButton, SwitcherCode, SwitcherName } from './styles';
+import { SwitcherButton, SwitcherCode, SwitcherLabel, SwitcherName } from './styles';
 
 /**
  * Picks which family's records the shell is showing (F2.3).
@@ -76,11 +76,11 @@ export function ClanSwitcher() {
       }}
     >
       <SwitcherButton type="text" aria-label={t('clan.switcher.label')}>
-        <Space size={8}>
+        <SwitcherLabel>
           <SwitcherName>{clan?.name ?? t('clan.switcher.none')}</SwitcherName>
           {clan && <SwitcherCode>{clan.clanCode}</SwitcherCode>}
           <DownOutlined />
-        </Space>
+        </SwitcherLabel>
       </SwitcherButton>
     </Dropdown>
   );

@@ -81,6 +81,50 @@ export const RowActions = styled.div`
 `;
 
 /** The year/month/day inputs of `PartialDateInput`, wrapping on a narrow screen. */
+/**
+ * The partial-date input's frame, and the container its precision control measures itself against.
+ *
+ * A container query rather than a media query because the input lives inside a dialog, and it is
+ * the dialog's width that decides whether five precision options fit side by side — not the
+ * screen's.
+ */
+export const DateField = styled.div`
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: ${({ theme }) => theme.space(2)};
+  width: 100%;
+  min-width: 0;
+`;
+
+/**
+ * Below this the precision options do not fit in one row ("Không rõ | Năm | Tháng | Ngày cụ thể |
+ * Khoảng giữa" is 417 px in Vietnamese), so the segmented control gives way to a select. A phone's
+ * dialog body is about 310 px; the desktop dialog's is 592 px.
+ */
+const PRECISION_SEGMENTED_MIN_WIDTH = '440px';
+
+/** The precision as segmented buttons, where they fit. */
+export const PrecisionWide = styled.div`
+  @container (max-width: ${PRECISION_SEGMENTED_MIN_WIDTH}) {
+    display: none;
+  }
+`;
+
+/** The precision as a select, where the buttons would run off the edge. */
+export const PrecisionNarrow = styled.div`
+  display: none;
+
+  /* Wide enough for the longest option ("Ngày cụ thể") without the select sizing to its value. */
+  & > * {
+    min-width: 160px;
+  }
+
+  @container (max-width: ${PRECISION_SEGMENTED_MIN_WIDTH}) {
+    display: block;
+  }
+`;
+
 export const DateFieldRow = styled.div`
   display: flex;
   flex-wrap: wrap;

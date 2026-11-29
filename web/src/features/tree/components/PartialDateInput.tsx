@@ -1,11 +1,11 @@
-import { Checkbox, Input, InputNumber, Segmented, Space } from 'antd';
+import { Checkbox, Input, InputNumber, Segmented, Select } from 'antd';
 import { useTranslation } from 'react-i18next';
 
 import { type DatePrecision, type PartialDate } from '@/api/endpoints/persons.ts';
 
 import { withField, withLunarText, withPrecision } from '../model/partialDate';
 
-import { DateFieldRow } from './styles';
+import { DateField, DateFieldRow, PrecisionNarrow, PrecisionWide } from './styles';
 
 interface PartialDateInputProps {
   // `exactOptionalPropertyTypes` is on (doc 09 §4.3), so an optional prop and a prop that may be
@@ -46,20 +46,38 @@ export function PartialDateInput({ value, onChange, disabled, label }: PartialDa
     onChange?.(next);
   };
 
+  const precisionOptions = PRECISIONS.map((option) => ({
+    value: option,
+    label: t(`tree.date.precision.${option}`),
+  }));
+  const onPrecisionChange = (next: DatePrecision) => {
+    emit(withPrecision(value, next, new Date().getFullYear()));
+  };
+
   return (
-    <Space direction="vertical" size="small">
-      <Segmented
-        disabled={disabled ?? false}
-        value={precision}
-        aria-label={t('tree.date.precisionFor', { field: label })}
-        onChange={(next) => {
-          emit(withPrecision(value, next, new Date().getFullYear()));
-        }}
-        options={PRECISIONS.map((option) => ({
-          value: option,
-          label: t(`tree.date.precision.${option}`),
-        }))}
-      />
+    <DateField>
+      {/* Two renderings of one control, and CSS shows exactly one (see `DateField`): side-by-side
+          buttons where all five options fit, a select where they would run off the dialog. The
+          hidden one is `display: none`, so a screen reader meets only the visible one. */}
+      <PrecisionWide>
+        <Segmented
+          disabled={disabled ?? false}
+          value={precision}
+          aria-label={t('tree.date.precisionFor', { field: label })}
+          onChange={onPrecisionChange}
+          options={precisionOptions}
+        />
+      </PrecisionWide>
+      <PrecisionNarrow>
+        <Select
+          disabled={disabled ?? false}
+          value={precision}
+          aria-label={t('tree.date.precisionFor', { field: label })}
+          onChange={onPrecisionChange}
+          options={precisionOptions}
+          popupMatchSelectWidth={false}
+        />
+      </PrecisionNarrow>
 
       {precision !== 'UNKNOWN' && (
         <DateFieldRow>
@@ -140,6 +158,6 @@ export function PartialDateInput({ value, onChange, disabled, label }: PartialDa
           emit(withLunarText(value, event.target.value));
         }}
       />
-    </Space>
+    </DateField>
   );
 }
