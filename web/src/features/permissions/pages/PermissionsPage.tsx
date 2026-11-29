@@ -168,6 +168,8 @@ export function PermissionsPage() {
 
         <Table<Grant>
           rowKey="id"
+          // Scrolls inside its card on a phone rather than widening the whole page (#74).
+          scroll={{ x: 'max-content' }}
           loading={isPending}
           dataSource={grants ?? []}
           pagination={false}

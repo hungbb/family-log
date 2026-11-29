@@ -137,6 +137,8 @@ export function MembersPage() {
 
       <Table<Member>
         rowKey="userId"
+        // Scrolls inside its card on a phone rather than widening the whole page (#74).
+        scroll={{ x: 'max-content' }}
         loading={isPending}
         dataSource={members?.content ?? []}
         pagination={{
