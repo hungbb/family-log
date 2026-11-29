@@ -19,6 +19,20 @@ export const resources = {
   en: { common: en },
 } as const;
 
+/**
+ * Keeps `<html lang>` on the interface language (#74).
+ *
+ * `index.html` ships `lang="vi"` and nothing changed it, so an English interface was announced as
+ * Vietnamese: screen readers read it with Vietnamese pronunciation, and mobile browsers offered to
+ * translate it "from Vietnamese". Registered before `init`, which emits the first `languageChanged`.
+ */
+i18n.on('languageChanged', (language) => {
+  if (typeof document !== 'undefined') {
+    document.documentElement.lang =
+      SUPPORTED_LOCALES.find((locale) => language.startsWith(locale)) ?? DEFAULT_LOCALE;
+  }
+});
+
 void i18n
   .use(LanguageDetector)
   .use(initReactI18next)

@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
 
+import { useRetranslateFormErrors } from '@/hooks/useRetranslateFormErrors.ts';
 import { applyApiError, toMessage } from '@/lib/apiErrors.ts';
 
 import { useClan, useDeleteClan, useUpdateClan } from '../hooks/useClans';
@@ -47,6 +48,7 @@ export function ClanSettingsPage() {
   const updateClan = useUpdateClan(clanId);
   const deleteClan = useDeleteClan(clanId);
   const [form] = Form.useForm<SettingsFormValues>();
+  useRetranslateFormErrors(form);
 
   const canAdminister = clan?.myPermissions.includes('CLAN_ADMIN') ?? false;
 

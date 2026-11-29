@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
 import { type Clan } from '@/api/endpoints/clans.ts';
+import { useRetranslateFormErrors } from '@/hooks/useRetranslateFormErrors.ts';
 import { applyApiError, toMessage } from '@/lib/apiErrors.ts';
 
 import { useCreateClan } from '../hooks/useClans';
@@ -39,6 +40,7 @@ export function CreateClanPage() {
   const { message } = AntApp.useApp();
   const navigate = useNavigate();
   const [form] = Form.useForm<CreateClanFormValues>();
+  useRetranslateFormErrors(form);
   const createClan = useCreateClan();
   const [created, setCreated] = useState<Clan | null>(null);
   const [copied, setCopied] = useState(false);

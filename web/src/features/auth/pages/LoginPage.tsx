@@ -5,6 +5,7 @@ import { Link, useLocation, useNavigate } from 'react-router';
 
 import { login } from '../../../api/endpoints/auth';
 import { useAuth } from '../../../hooks/useAuth';
+import { useRetranslateFormErrors } from '../../../hooks/useRetranslateFormErrors';
 import { applyApiError, toMessage, validateWithSchema } from '../../../lib/apiErrors';
 import { returnPathOrHome } from '../../../lib/returnPath';
 import { AuthLayout } from '../components/AuthLayout';
@@ -25,6 +26,7 @@ export function LoginPage() {
   const location = useLocation();
   const { startSession } = useAuth();
   const [form] = Form.useForm<LoginValues>();
+  useRetranslateFormErrors(form, loginSchema);
   const [submitting, setSubmitting] = useState(false);
 
   const returnPath = returnPathOrHome(location.state);

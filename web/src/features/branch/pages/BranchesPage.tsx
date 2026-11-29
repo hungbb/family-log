@@ -6,6 +6,7 @@ import { useParams } from 'react-router';
 
 import { flattenBranches, type Branch } from '@/api/endpoints/branches.ts';
 import { useActiveClan } from '@/hooks/useActiveClan.ts';
+import { useRetranslateFormErrors } from '@/hooks/useRetranslateFormErrors.ts';
 import { toMessage } from '@/lib/apiErrors.ts';
 import { validatedValues } from '@/lib/forms.ts';
 
@@ -65,6 +66,7 @@ export function BranchesPage() {
 
   const [editing, setEditing] = useState<Editing>(null);
   const [form] = Form.useForm<BranchFormValues>();
+  useRetranslateFormErrors(form);
 
   const canAdminister = can('CLAN_ADMIN');
   const rootBranch = branches?.[0];

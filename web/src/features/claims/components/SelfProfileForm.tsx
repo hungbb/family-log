@@ -10,6 +10,7 @@ import {
   FieldLabel,
   InlineActions,
   Meta,
+  MetaBesideCount,
   ToggleRow,
   ToggleText,
 } from '../pages/styles';
@@ -107,7 +108,7 @@ export function SelfProfileForm({ clanId, person }: SelfProfileFormProps) {
             edit({ notes: event.target.value });
           }}
         />
-        <Meta>{t('claims.self.notesHelp')}</Meta>
+        <MetaBesideCount>{t('claims.self.notesHelp')}</MetaBesideCount>
       </div>
 
       <ToggleRow>

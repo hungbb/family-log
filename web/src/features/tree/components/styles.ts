@@ -195,6 +195,30 @@ export const NoteBody = styled.div`
 
 export const StatGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  /* Two columns even on a phone card (~230 px): at 140 px minimum the four counts stacked into a
+     column that pushed the tree a screen further down (#74). */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 96px), 1fr));
   gap: ${({ theme }) => theme.space(3)};
+`;
+
+/**
+ * Help text under a textarea that shows its character count.
+ *
+ * AntD draws the count on the line under the textarea, at the right-hand end, in the same place as
+ * the help. On a phone the help wraps to two lines and ran under the count ("83 / 4000" printed over
+ * "Định dạng được…", #74). Keeping the help clear of that corner leaves room for "4000 / 4000".
+ */
+export const HelpBesideCount = styled.span`
+  display: block;
+  padding-inline-end: 96px;
+`;
+
+/**
+ * A button's visible label, hidden on a phone so the button shows only its icon. The button must
+ * carry an `aria-label` too, so it keeps its name once this text is gone.
+ */
+export const ActionLabel = styled.span`
+  @media (max-width: 640px) {
+    display: none;
+  }
 `;

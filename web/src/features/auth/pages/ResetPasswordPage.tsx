@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 
 import { resetPassword } from '@/api/endpoints/auth.ts';
+import { useRetranslateFormErrors } from '@/hooks/useRetranslateFormErrors.ts';
 import { applyApiError, toMessage, validateWithSchema } from '@/lib/apiErrors.ts';
 
 import { AuthLayout } from '../components/AuthLayout';
@@ -27,6 +28,7 @@ export function ResetPasswordPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [form] = Form.useForm<ResetPasswordValues>();
+  useRetranslateFormErrors(form, resetPasswordSchema);
   const [submitting, setSubmitting] = useState(false);
 
   const token = searchParams.get('token');
@@ -86,10 +88,13 @@ export function ResetPasswordPage() {
         onFinish={(values) => void onFinish(values)}
         requiredMark={false}
       >
-        <Form.Item name="password" label={t('auth.field.newPassword')}>
+        <Form.Item
+          name="password"
+          label={t('auth.field.newPassword')}
+          extra={t('auth.register.passwordHint', { count: PASSWORD_MIN_LENGTH })}
+        >
           <Input.Password autoComplete="new-password" size="large" />
         </Form.Item>
-        <Hint>{t('auth.register.passwordHint', { count: PASSWORD_MIN_LENGTH })}</Hint>
 
         <Form.Item name="confirmPassword" label={t('auth.field.confirmPassword')}>
           <Input.Password autoComplete="new-password" size="large" />

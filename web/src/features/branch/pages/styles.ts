@@ -54,6 +54,8 @@ export const BranchTree = styled(Tree)`
 
   .ant-tree-node-content-wrapper {
     width: 100%;
+    /* Lets a row narrower than its content wrap instead of running off a phone screen (#74). */
+    min-width: 0;
   }
 
   .ant-tree-node-selected {
@@ -64,12 +66,16 @@ export const BranchTree = styled(Tree)`
 /** One row: the name on the left, the counts and actions on the right. */
 export const BranchRow = styled.div`
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: ${({ theme }) => theme.space(3)};
+  gap: ${({ theme }) => `${theme.space(1)} ${theme.space(3)}`};
   width: 100%;
+  min-width: 0;
 `;
 
 export const BranchName = styled.span<{ $archived: boolean }>`
+  min-width: 0;
+  overflow-wrap: anywhere;
   color: ${({ theme, $archived }) => ($archived ? theme.color.inkSubtle : theme.color.ink)};
   font-size: ${({ theme }) => theme.fontSize.md};
   font-weight: ${({ theme }) => theme.fontWeight.medium};
@@ -88,6 +94,9 @@ export const BranchCodeTag = styled.span`
   border-radius: ${({ theme }) => theme.radius.sm};
   background: ${({ theme }) => theme.color.surfaceAlt};
   color: ${({ theme }) => theme.color.inkMuted};
+  max-width: 100%;
+  /* A clan-wide code like HONGUYENLANGDONGNGAC-KZS9 is wider than a phone row; let it break. */
+  overflow-wrap: anywhere;
   font-family: ${({ theme }) => theme.font.mono};
   font-size: ${({ theme }) => theme.fontSize.xs};
 `;

@@ -147,6 +147,8 @@ export function PersonSearchPage() {
         <Skeleton loading={isPending} active>
           <TreeTable<PersonSummary>
             rowKey="id"
+            // Scrolls inside its card on a phone rather than widening the whole page (#74).
+            scroll={{ x: 'max-content' }}
             dataSource={data?.content ?? []}
             // FR-T5: a result deep-links *into the tree* rather than opening a drawer that this
             // page has no URL for (#48). The row leaves the address bar holding something the

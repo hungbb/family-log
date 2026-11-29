@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
 import { forgotPassword } from '../../../api/endpoints/auth';
+import { useRetranslateFormErrors } from '../../../hooks/useRetranslateFormErrors';
 import { toMessage, validateWithSchema } from '../../../lib/apiErrors';
 import { AuthLayout } from '../components/AuthLayout';
 import { Footer } from '../components/styles';
@@ -20,6 +21,7 @@ export function ForgotPasswordPage() {
   const { t } = useTranslation();
   const { message } = AntApp.useApp();
   const [form] = Form.useForm<ForgotPasswordValues>();
+  useRetranslateFormErrors(form, forgotPasswordSchema);
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
 

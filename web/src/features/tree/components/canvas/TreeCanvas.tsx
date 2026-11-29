@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { type PersonSummary } from '@/api/endpoints/persons.ts';
 
 import { type TreeGraph } from '../../model/buildGraph';
+import { pinchView, type Point, READABLE_SCALE, readableFirstFrame } from '../../model/camera';
 import { estimateTextWidth } from '../../model/fitText';
 import { formatGeneration } from '../../model/format';
 import {
@@ -115,6 +116,15 @@ const DRAG_SLOP = 4;
 const FIT_PADDING = 48;
 
 /**
+ * Below this frame width the canvas is on a phone, or squeezed beside an open sidebar.
+ *
+ * Its first view starts at a readable size instead of a fit (see `readableFirstFrame`), and it drops
+ * the minimap: a 260 px map took a fifth of a 270 px canvas and covered the cards it summarised
+ * (#74).
+ */
+const NARROW_FRAME_WIDTH = 600;
+
+/**
  * A press in progress, and whether it has become a pan.
  *
  * **Pointer capture cannot be taken on `pointerdown`.** A captured pointer retargets more than the
@@ -156,6 +166,10 @@ export function TreeCanvas({
   const dragRef = useRef<Drag | null>(null);
   const frameRef2 = useRef<number | null>(null);
   const pendingRef = useRef<{ x: number; y: number } | null>(null);
+  /** Every pointer currently down on the surface, in frame space — what a pinch is read from. */
+  const pointersRef = useRef(new Map<number, Point>());
+  /** The two fingers' positions at the last pinch step, while a pinch is in progress. */
+  const pinchRef = useRef<readonly [Point, Point] | null>(null);
 
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [panning, setPanning] = useState(false);
@@ -359,8 +373,21 @@ export function TreeCanvas({
     positionedFor.current = signature;
     // The first frame is placed, not flown to: there is nothing on screen yet to move from.
     if (focusPersonId !== undefined && centreOnPerson(focusPersonId, false) !== null) return;
+    // On a phone a fitted clan of any size is coloured dashes, and the zoom limit stops it fitting
+    // anyway (#74). Start where the family starts, at a size that can be read.
+    if (size.width < NARROW_FRAME_WIDTH) {
+      const root =
+        layout.slots.find((slot) => slot.cards.some((card) => card.person.foundingAncestor)) ??
+        layout.slots.reduce((top, slot) => (slot.depth < top.depth ? slot : top));
+      const centre = readableFirstFrame(layout.bounds, root, size, layout.orientation, FIT_PADDING);
+      if (centre !== null) {
+        stopCamera();
+        centreOn(centre, READABLE_SCALE, false);
+        return;
+      }
+    }
     fitTo(false);
-  }, [layout, size, fitTo, centreOnPerson, focusPersonId]);
+  }, [layout, size, fitTo, centreOn, centreOnPerson, focusPersonId, stopCamera]);
 
   // --- collapsing without losing your place -------------------------------------------------------
 
@@ -414,9 +441,44 @@ export function TreeCanvas({
     setViewport({ scale, translate: pending });
   }, [scale, setViewport]);
 
+  /** A pointer's position inside the frame, the space `translate` is in. */
+  const framePoint = (event: React.PointerEvent<SVGSVGElement>): Point => {
+    const box = event.currentTarget.getBoundingClientRect();
+    return { x: event.clientX - box.left, y: event.clientY - box.top };
+  };
+
+  /** The first two pointers down, in the order they landed. */
+  const twoPointers = (): readonly [Point, Point] | null => {
+    const [first, second] = [...pointersRef.current.values()];
+    return first === undefined || second === undefined ? null : [first, second];
+  };
+
   const onPointerDown = (event: React.PointerEvent<SVGSVGElement>) => {
     if (event.button !== 0) return;
     stopCamera();
+    pointersRef.current.set(event.pointerId, framePoint(event));
+
+    // A second finger turns the gesture into a pinch (#74). Without one, a phone could only zoom
+    // with the toolbar's buttons, a quarter at a time. Whatever the first finger had started stops
+    // being a pan or a tap, and both fingers are captured so the pinch keeps receiving their
+    // moves wherever they wander.
+    const pair = twoPointers();
+    if (pair !== null) {
+      if (pendingRef.current !== null) {
+        setViewport({ scale, translate: pendingRef.current });
+        pendingRef.current = null;
+      }
+      dragRef.current = null;
+      setPanning(false);
+      pinchRef.current = pair;
+      for (const pointerId of pointersRef.current.keys()) {
+        if (!event.currentTarget.hasPointerCapture(pointerId)) {
+          event.currentTarget.setPointerCapture(pointerId);
+        }
+      }
+      return;
+    }
+
     // Not captured yet, and not a pan yet: this press may still turn out to be a click on a card or
     // one of its actions, and capturing here would take that click away from them (see `Drag`).
     dragRef.current = {
@@ -430,6 +492,19 @@ export function TreeCanvas({
   };
 
   const onPointerMove = (event: React.PointerEvent<SVGSVGElement>) => {
+    if (pointersRef.current.has(event.pointerId)) {
+      pointersRef.current.set(event.pointerId, framePoint(event));
+    }
+    const from = pinchRef.current;
+    if (from !== null) {
+      const to = twoPointers();
+      if (to === null) return;
+      const { scale: current, translate: at } = useTreeViewStore.getState();
+      setViewport(pinchView({ scale: current, translate: at }, from, to, ZOOM));
+      pinchRef.current = to;
+      return;
+    }
+
     const drag = dragRef.current;
     if (drag === null) return;
     // A second pointer — a two-finger gesture, or a stylus arriving mid-drag — is not this drag.
@@ -465,6 +540,16 @@ export function TreeCanvas({
   };
 
   const endPan = (event: React.PointerEvent<SVGSVGElement>) => {
+    pointersRef.current.delete(event.pointerId);
+    if (pinchRef.current !== null) {
+      // Lifting either finger ends the pinch. The one left down starts nothing until it lifts too:
+      // turning it into a pan halfway through would jump the tree to wherever it happens to be.
+      if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+        event.currentTarget.releasePointerCapture(event.pointerId);
+      }
+      if (pointersRef.current.size < 2) pinchRef.current = null;
+      return;
+    }
     if (dragRef.current === null) return;
     dragRef.current = null;
     setPanning(false);
@@ -681,7 +766,7 @@ export function TreeCanvas({
 
       <Legend open={legendOpen} onToggle={setLegendOpen} showSelf={myPersonId !== undefined} />
 
-      {layout.slots.length >= MINIMAP_THRESHOLD && (
+      {layout.slots.length >= MINIMAP_THRESHOLD && size.width >= NARROW_FRAME_WIDTH && (
         <MiniMap
           layout={layout}
           viewport={viewport}

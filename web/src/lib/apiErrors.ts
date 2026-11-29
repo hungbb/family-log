@@ -164,3 +164,30 @@ function boundOf(issue: ZodError['issues'][number]): Record<string, number> {
   }
   return {};
 }
+
+/**
+ * Re-places a schema's messages, in the current language, on the fields already showing one.
+ *
+ * Messages go onto the form as translated text, so a language switch leaves them in the language
+ * they were written in: the labels turned Vietnamese and "Enter your email." stayed English (#74).
+ * This runs the schema again and rewrites the fields that are already in error. It leaves alone a
+ * field the person has not been told about yet, and a field whose message the schema no longer
+ * produces. That one is usually the server's (see `applyApiError`), which has no key to re-translate.
+ */
+export function retranslateSchemaErrors(
+  schema: ZodType,
+  values: unknown,
+  fieldsShowingErrors: readonly string[],
+  form: FormInstance,
+  t: TFunction,
+): void {
+  const result = schema.safeParse(values);
+  if (result.success) {
+    return;
+  }
+  const showing = new Set(fieldsShowingErrors);
+  const fields = toFormFields(result.error, t).filter((field) => showing.has(field.name));
+  if (fields.length > 0) {
+    form.setFields(fields);
+  }
+}

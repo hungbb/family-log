@@ -27,7 +27,7 @@ export const Shell = styled(Layout)`
  * `antdTheme.ts` — which is what doc 07 §3.2 rule 3 asks for anyway: wrap the component, do not
  * drive it by its own theming.
  */
-export const Sider = styled(Layout.Sider)`
+export const Sider = styled(Layout.Sider)<{ $overlay: boolean }>`
   border-right: 1px solid ${({ theme }) => theme.color.border};
   background: ${({ theme }) => theme.color.surface};
   color: ${({ theme }) => theme.color.ink};
@@ -38,6 +38,35 @@ export const Sider = styled(Layout.Sider)`
   top: 0;
   height: 100vh;
   overflow-y: auto;
+
+  /* On a phone the open sidebar floats over the page instead of taking its width (see AppShell). */
+  ${({ $overlay, theme }) =>
+    $overlay
+      ? `
+    && {
+      position: fixed;
+      left: 0;
+      z-index: ${String(theme.z.drawer + 1)};
+      box-shadow: ${theme.shadow.float};
+    }
+  `
+      : ''}
+`;
+
+/** Holds the icon rail's place in the flow while the open sidebar floats over the page. */
+export const RailSpacer = styled.div`
+  flex: 0 0 ${({ theme }) => theme.layout.sidebarCollapsedWidth};
+`;
+
+/** Dims the page behind the floating sidebar; tapping it closes the sidebar. */
+export const SidebarBackdrop = styled.button`
+  position: fixed;
+  inset: 0;
+  z-index: ${({ theme }) => theme.z.drawer};
+  padding: 0;
+  border: 0;
+  background: rgba(23, 25, 28, 0.32);
+  cursor: default;
 `;
 
 export const Brand = styled.div<{ $collapsed: boolean }>`
