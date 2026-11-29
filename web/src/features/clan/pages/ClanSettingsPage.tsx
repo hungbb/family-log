@@ -48,7 +48,8 @@ export function ClanSettingsPage() {
   const updateClan = useUpdateClan(clanId);
   const deleteClan = useDeleteClan(clanId);
   const [form] = Form.useForm<SettingsFormValues>();
-  useRetranslateFormErrors(form);
+  // The skeleton stands in for the form while the clan loads.
+  useRetranslateFormErrors(form, { enabled: !isPending });
 
   const canAdminister = clan?.myPermissions.includes('CLAN_ADMIN') ?? false;
 

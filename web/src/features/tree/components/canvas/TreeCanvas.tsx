@@ -542,12 +542,15 @@ export function TreeCanvas({
   const endPan = (event: React.PointerEvent<SVGSVGElement>) => {
     pointersRef.current.delete(event.pointerId);
     if (pinchRef.current !== null) {
-      // Lifting either finger ends the pinch. The one left down starts nothing until it lifts too:
-      // turning it into a pan halfway through would jump the tree to wherever it happens to be.
+      // Down to one finger, the pinch ends (`twoPointers` is null), and the finger left down starts
+      // nothing until it lifts too: turning it into a pan halfway through would jump the tree to
+      // wherever it happens to be.
       if (event.currentTarget.hasPointerCapture(event.pointerId)) {
         event.currentTarget.releasePointerCapture(event.pointerId);
       }
-      if (pointersRef.current.size < 2) pinchRef.current = null;
+      // With two or more fingers still down the pinch goes on, but from the pair now in use: kept
+      // against the old pair, the next move would compare two different pairs of fingers and jump.
+      pinchRef.current = twoPointers();
       return;
     }
     if (dragRef.current === null) return;

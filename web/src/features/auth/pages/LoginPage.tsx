@@ -26,7 +26,7 @@ export function LoginPage() {
   const location = useLocation();
   const { startSession } = useAuth();
   const [form] = Form.useForm<LoginValues>();
-  useRetranslateFormErrors(form, loginSchema);
+  useRetranslateFormErrors(form, { schema: loginSchema });
   const [submitting, setSubmitting] = useState(false);
 
   const returnPath = returnPathOrHome(location.state);

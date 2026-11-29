@@ -40,9 +40,10 @@ export function CreateClanPage() {
   const { message } = AntApp.useApp();
   const navigate = useNavigate();
   const [form] = Form.useForm<CreateClanFormValues>();
-  useRetranslateFormErrors(form);
   const createClan = useCreateClan();
   const [created, setCreated] = useState<Clan | null>(null);
+  // The form gives way to the new clan's join code once created.
+  useRetranslateFormErrors(form, { enabled: created === null });
   const [copied, setCopied] = useState(false);
 
   const onFinish = async (values: CreateClanFormValues) => {

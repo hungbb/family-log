@@ -21,9 +21,10 @@ export function ForgotPasswordPage() {
   const { t } = useTranslation();
   const { message } = AntApp.useApp();
   const [form] = Form.useForm<ForgotPasswordValues>();
-  useRetranslateFormErrors(form, forgotPasswordSchema);
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
+  // The form gives way to a confirmation once sent.
+  useRetranslateFormErrors(form, { schema: forgotPasswordSchema, enabled: !sent });
 
   const onFinish = async (values: ForgotPasswordValues) => {
     const parsed = validateWithSchema(forgotPasswordSchema, values, form, t);
