@@ -17,6 +17,10 @@ import { Brand, BrandMark, BrandName, SiderFooter, Sider } from './styles';
 
 interface SidebarProps {
   collapsed: boolean;
+  /** Float over the page rather than take its width — the open sidebar on a phone. */
+  overlay?: boolean;
+  /** Called after an item is picked, so a floating sidebar can get out of the way. */
+  onNavigate?: () => void;
 }
 
 /**
@@ -30,7 +34,7 @@ interface SidebarProps {
  * With no clan selected, every clan-scoped item is disabled: there is nothing for them to point at
  * until the person creates or joins one.
  */
-export function Sidebar({ collapsed }: SidebarProps) {
+export function Sidebar({ collapsed, overlay = false, onNavigate }: SidebarProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
@@ -42,7 +46,14 @@ export function Sidebar({ collapsed }: SidebarProps) {
   // No `theme="light"` on `Sider`: it is a styled component, and a `theme` prop replaces the design
   // tokens for every interpolation inside it. See the note on `Sider` in ./styles.
   return (
-    <Sider collapsible collapsed={collapsed} trigger={null} width={240} collapsedWidth={64}>
+    <Sider
+      $overlay={overlay}
+      collapsible
+      collapsed={collapsed}
+      trigger={null}
+      width={240}
+      collapsedWidth={64}
+    >
       <Brand $collapsed={collapsed}>
         <BrandMark aria-hidden="true">G</BrandMark>
         {!collapsed && <BrandName>{t('app.name')}</BrandName>}
@@ -55,6 +66,7 @@ export function Sidebar({ collapsed }: SidebarProps) {
           if (clanBase !== null) {
             void navigate(`${clanBase}/${key}`);
           }
+          onNavigate?.();
         }}
         items={[
           {

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   COMPACT_TOP_BAR_QUERY,
   COMPACT_TOP_BAR_WIDTH,
+  NARROW_VIEWPORT_QUERY,
   NARROW_VIEWPORT_WIDTH,
   sidebarStartsCollapsed,
 } from './viewport';
@@ -43,5 +44,12 @@ describe('COMPACT_TOP_BAR_QUERY', () => {
       expect(width, `${String(width)} px`).toBeLessThanOrEqual(COMPACT_TOP_BAR_WIDTH);
     }
     expect(768).toBeGreaterThan(COMPACT_TOP_BAR_WIDTH);
+  });
+});
+
+describe('NARROW_VIEWPORT_QUERY', () => {
+  it('matches exactly the widths where the sidebar starts collapsed', () => {
+    // max-width is inclusive, so the query must stop one pixel short of the breakpoint.
+    expect(NARROW_VIEWPORT_QUERY).toBe(`(max-width: ${String(NARROW_VIEWPORT_WIDTH - 1)}px)`);
   });
 });

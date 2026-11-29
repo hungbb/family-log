@@ -10,6 +10,12 @@
 /** Below this the sidebar starts as its 64 px icon rail. AntD's `md` breakpoint. */
 export const NARROW_VIEWPORT_WIDTH = 768;
 
+/**
+ * Below {@link NARROW_VIEWPORT_WIDTH}, as a media query. Here the open sidebar slides over the page
+ * instead of pushing it aside: 240 px beside a 375 px screen left the page 135 px.
+ */
+export const NARROW_VIEWPORT_QUERY = `(max-width: ${String(NARROW_VIEWPORT_WIDTH - 1)}px)`;
+
 /** Whether the sidebar should start collapsed for a viewport this wide. */
 export function sidebarStartsCollapsed(viewportWidth: number): boolean {
   return viewportWidth < NARROW_VIEWPORT_WIDTH;
