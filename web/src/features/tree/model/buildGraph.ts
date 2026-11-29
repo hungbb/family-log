@@ -1,5 +1,5 @@
 import { type ParentageNature, type PersonSummary, type Union } from '@/api/endpoints/persons.ts';
-import { inBookOrder, type Tree } from '@/api/endpoints/tree.ts';
+import { inBookOrder, inRootOrder, type Tree } from '@/api/endpoints/tree.ts';
 
 /**
  * The flat payload, normalized into the shape a canvas can lay out (F5.1).
@@ -195,10 +195,7 @@ export function buildGraph(tree: Tree): TreeGraph {
     // The founding ancestor first: he and his wife are both parentless roots, and whichever is
     // built first anchors the slot. In plain book order a wife born the same year with an
     // earlier-sorting name took the slot, drawing the founder as her spouse (#60).
-    .sort(
-      (left, right) =>
-        Number(right.foundingAncestor) - Number(left.foundingAncestor) || inBookOrder(left, right),
-    )
+    .sort(inRootOrder)
     .map((person) => build(person.id, undefined, undefined))
     .filter((node): node is CoupleNode => node !== null);
 

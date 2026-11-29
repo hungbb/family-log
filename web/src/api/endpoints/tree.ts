@@ -208,13 +208,28 @@ export function buildTreeNodes(tree: Tree): TreeNode[] {
     return { person, spouses, children };
   };
 
-  return tree.rootPersonIds
-    .filter((id) => !spouseOfSomeoneWithParents.has(id))
-    .map((id) => byId.get(id))
-    .filter((person): person is PersonSummary => person !== undefined)
-    .sort(inBookOrder)
-    .map((person) => toNode(person.id))
-    .filter((node): node is TreeNode => node !== null);
+  return (
+    tree.rootPersonIds
+      .filter((id) => !spouseOfSomeoneWithParents.has(id))
+      .map((id) => byId.get(id))
+      .filter((person): person is PersonSummary => person !== undefined)
+      // The same order as the canvas (buildGraph, #60). The founder and his wife are both parentless
+      // roots, and whichever is built first takes the row. In plain book order the wife took it, and
+      // the founder appeared as her spouse at the head of the list (#74).
+      .sort(inRootOrder)
+      .map((person) => toNode(person.id))
+      .filter((node): node is TreeNode => node !== null)
+  );
+}
+
+/**
+ * How parentless roots are ordered: the founding ancestor first, then {@link inBookOrder}.
+ *
+ * Shared by the list (`buildTreeNodes`) and the canvas (`buildGraph`), so the two views agree on who
+ * heads the family.
+ */
+export function inRootOrder(left: PersonSummary, right: PersonSummary): number {
+  return Number(right.foundingAncestor) - Number(left.foundingAncestor) || inBookOrder(left, right);
 }
 
 /** Birth order, then birth year, then name — the order a family book is written in. */
