@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router';
 
 import { login, register, type LocaleTag } from '../../../api/endpoints/auth';
 import { useAuth } from '../../../hooks/useAuth';
+import { useRetranslateFormErrors } from '../../../hooks/useRetranslateFormErrors';
 import { applyApiError, toMessage, validateWithSchema } from '../../../lib/apiErrors';
 import { AuthLayout } from '../components/AuthLayout';
 import { Footer, Hint } from '../components/styles';
@@ -26,6 +27,7 @@ export function RegisterPage() {
   const navigate = useNavigate();
   const { startSession } = useAuth();
   const [form] = Form.useForm<RegisterValues>();
+  useRetranslateFormErrors(form, registerSchema);
   const [submitting, setSubmitting] = useState(false);
 
   const onFinish = async (values: RegisterValues) => {

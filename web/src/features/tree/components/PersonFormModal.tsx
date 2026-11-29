@@ -11,6 +11,7 @@ import {
   type PlacementType,
 } from '@/api/endpoints/persons.ts';
 import { hasCode } from '@/api/errors.ts';
+import { useRetranslateFormErrors } from '@/hooks/useRetranslateFormErrors.ts';
 import { toMessage } from '@/lib/apiErrors.ts';
 import { validatedValues } from '@/lib/forms.ts';
 
@@ -68,6 +69,7 @@ export function PersonFormModal({ clanId, open, mode, onClose, onSaved }: Person
   const { t } = useTranslation();
   const { message, modal } = AntApp.useApp();
   const [form] = Form.useForm<PersonFormValues>();
+  useRetranslateFormErrors(form);
 
   const createPerson = useCreatePerson(clanId);
   const updatePerson = useUpdatePerson(clanId);

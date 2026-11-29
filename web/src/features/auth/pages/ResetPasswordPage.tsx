@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 
 import { resetPassword } from '@/api/endpoints/auth.ts';
+import { useRetranslateFormErrors } from '@/hooks/useRetranslateFormErrors.ts';
 import { applyApiError, toMessage, validateWithSchema } from '@/lib/apiErrors.ts';
 
 import { AuthLayout } from '../components/AuthLayout';
@@ -27,6 +28,7 @@ export function ResetPasswordPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [form] = Form.useForm<ResetPasswordValues>();
+  useRetranslateFormErrors(form, resetPasswordSchema);
   const [submitting, setSubmitting] = useState(false);
 
   const token = searchParams.get('token');

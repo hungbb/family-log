@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { recordingForm } from '@/test/recordingForm.ts';
 import { translator } from '@/test/translator.ts';
 
-import { validateWithSchema } from './apiErrors';
+import { retranslateSchemaErrors, validateWithSchema } from './apiErrors';
 
 const t = translator('vi');
 
@@ -59,6 +59,44 @@ describe('validateWithSchema', () => {
     );
 
     expect(parsed).toEqual({ email: 'be@giaky.test', password: 'mật-khẩu-đủ-dài' });
+    expect(placed).toEqual({});
+  });
+});
+
+describe('retranslateSchemaErrors', () => {
+  const en = translator('en');
+
+  it('re-places the messages of fields already in error, in the new language', () => {
+    const { form, placed } = recordingForm();
+
+    retranslateSchemaErrors(keyed, {}, ['email', 'password'], form, en);
+
+    expect(placed).toEqual({
+      email: [en('auth.validation.emailRequired')],
+      password: [en('auth.validation.passwordRequired')],
+    });
+    expect(placed['email']).not.toEqual([t('auth.validation.emailRequired')]);
+  });
+
+  it('does not surface an error on a field the person has not been told about', () => {
+    const { form, placed } = recordingForm();
+
+    retranslateSchemaErrors(keyed, {}, ['email'], form, en);
+
+    expect(Object.keys(placed)).toEqual(['email']);
+  });
+
+  it('leaves a field alone once the schema accepts it, so a server message is not wiped', () => {
+    const { form, placed } = recordingForm();
+
+    retranslateSchemaErrors(
+      keyed,
+      { email: 'be@giaky.test', password: 'mật-khẩu-đủ-dài' },
+      ['email'],
+      form,
+      en,
+    );
+
     expect(placed).toEqual({});
   });
 });
