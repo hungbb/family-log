@@ -195,7 +195,9 @@ export const NoteBody = styled.div`
 
 export const StatGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  /* Two columns even on a phone card (~230 px): at 140 px minimum the four counts stacked into a
+     column that pushed the tree a screen further down (#74). */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 96px), 1fr));
   gap: ${({ theme }) => theme.space(3)};
 `;
 
