@@ -123,3 +123,12 @@ export const ToggleText = styled.div`
   flex-direction: column;
   gap: ${({ theme }) => theme.space(1)};
 `;
+
+/**
+ * {@link Meta} under a textarea that shows its character count: kept clear of the right-hand corner
+ * where AntD draws the count, which it otherwise printed over on a phone (#74).
+ */
+export const MetaBesideCount = styled(Meta)`
+  display: block;
+  padding-inline-end: 96px;
+`;

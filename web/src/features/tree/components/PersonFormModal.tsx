@@ -22,6 +22,7 @@ import { GENDERS } from '../model/visual';
 
 import { PartialDateInput } from './PartialDateInput';
 import { PersonPicker } from './PersonPicker';
+import { HelpBesideCount } from './styles';
 
 /** What the form is doing: adding somebody, or correcting an existing record. */
 export type PersonFormMode =
@@ -242,7 +243,11 @@ export function PersonFormModal({ clanId, open, mode, onClose, onSaved }: Person
           </>
         )}
 
-        <Form.Item name="notesHtml" label={t('tree.field.notes')} help={t('tree.field.notesHelp')}>
+        <Form.Item
+          name="notesHtml"
+          label={t('tree.field.notes')}
+          help={<HelpBesideCount>{t('tree.field.notesHelp')}</HelpBesideCount>}
+        >
           <Input.TextArea rows={4} maxLength={4000} showCount />
         </Form.Item>
       </Form>
