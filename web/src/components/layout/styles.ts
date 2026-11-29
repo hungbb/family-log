@@ -1,6 +1,8 @@
 import { Button, Layout } from 'antd';
 import styled from 'styled-components';
 
+import { COMPACT_TOP_BAR_QUERY } from './viewport';
+
 /**
  * The shell's styled parts.
  *
@@ -90,10 +92,25 @@ export const TopBar = styled(Layout.Header)`
   padding-inline: ${({ theme }) => theme.space(5)};
   border-bottom: 1px solid ${({ theme }) => theme.color.border};
   background: ${({ theme }) => theme.color.surface};
+
+  /* Nothing in the bar may push it wider than the screen. Every item keeps its size except the
+     spacer and the clan name (see SwitcherButton), which give way first. */
+  & > * {
+    flex-shrink: 0;
+  }
+
+  @media ${COMPACT_TOP_BAR_QUERY} {
+    gap: ${({ theme }) => theme.space(1)};
+    padding-inline: ${({ theme }) => theme.space(2)};
+  }
 `;
 
 export const TopBarSpacer = styled.div`
-  flex: 1 1 auto;
+  /* Doubled to beat the bar's \`flex-shrink: 0\` on its children. */
+  && {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
 `;
 
 export const Placeholder = styled.span`
@@ -129,7 +146,7 @@ export const UserName = styled.span`
   font-size: ${({ theme }) => theme.fontSize.sm};
 
   /* The name is decoration next to the avatar on a narrow screen; the avatar carries the meaning. */
-  @media (max-width: 640px) {
+  @media ${COMPACT_TOP_BAR_QUERY} {
     display: none;
   }
 `;
@@ -162,9 +179,28 @@ export const SwitcherButton = styled(Button)`
   height: 36px;
   max-width: 320px;
   padding-inline: ${({ theme }) => theme.space(2)};
+
+  /* The one control in the top bar that shrinks: on a phone the clan name truncates rather than
+     pushing the bell and the account menu off the screen. Doubled to beat the bar's
+     \`flex-shrink: 0\` on its children. */
+  && {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+`;
+
+/** The switcher's label row: its own flex row rather than a `Space`, so the name inside can shrink. */
+export const SwitcherLabel = styled.span`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.space(2)};
+  min-width: 0;
+  max-width: 100%;
 `;
 
 export const SwitcherName = styled.span`
+  flex: 0 1 auto;
+  min-width: 0;
   max-width: 200px;
   overflow: hidden;
   text-overflow: ellipsis;
