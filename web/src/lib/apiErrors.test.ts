@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { recordingForm } from '@/test/recordingForm.ts';
 import { translator } from '@/test/translator.ts';
 
-import { retranslateSchemaErrors, validateWithSchema } from './apiErrors';
+import { keptServerErrors, retranslateSchemaErrors, validateWithSchema } from './apiErrors';
 
 const t = translator('vi');
 
@@ -98,5 +98,34 @@ describe('retranslateSchemaErrors', () => {
     );
 
     expect(placed).toEqual({});
+  });
+});
+
+describe('keptServerErrors', () => {
+  it('puts back a message the rules no longer produce, which is the server one', () => {
+    const before = [{ name: ['name'], errors: ['Name is already taken'] }];
+    const after = [{ name: ['name'], errors: [] }];
+
+    expect(keptServerErrors(before, after)).toEqual(before);
+  });
+
+  it('keeps the rules’ re-translated message where the field still fails', () => {
+    const before = [{ name: ['name'], errors: ['Nhập tên dòng họ.'] }];
+    const after = [{ name: ['name'], errors: ['Enter the clan name.'] }];
+
+    expect(keptServerErrors(before, after)).toEqual([]);
+  });
+
+  it('matches fields by their whole name path', () => {
+    const before = [
+      { name: ['a', 0], errors: ['server'] },
+      { name: ['a', 1], errors: ['server'] },
+    ];
+    const after = [
+      { name: ['a', 0], errors: ['still failing'] },
+      { name: ['a', 1], errors: [] },
+    ];
+
+    expect(keptServerErrors(before, after)).toEqual([{ name: ['a', 1], errors: ['server'] }]);
   });
 });

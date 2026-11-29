@@ -27,7 +27,7 @@ export function RegisterPage() {
   const navigate = useNavigate();
   const { startSession } = useAuth();
   const [form] = Form.useForm<RegisterValues>();
-  useRetranslateFormErrors(form, registerSchema);
+  useRetranslateFormErrors(form, { schema: registerSchema });
   const [submitting, setSubmitting] = useState(false);
 
   const onFinish = async (values: RegisterValues) => {

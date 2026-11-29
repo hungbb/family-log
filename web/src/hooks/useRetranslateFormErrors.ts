@@ -3,7 +3,19 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ZodType } from 'zod';
 
-import { retranslateSchemaErrors } from '../lib/apiErrors';
+import { keptServerErrors, retranslateSchemaErrors } from '../lib/apiErrors';
+
+interface RetranslateOptions {
+  /** How the form validates, when it does so through a Zod schema rather than its `rules`. */
+  schema?: ZodType;
+  /**
+   * Whether the form is on screen. Pass false while its `<Form>` is not rendered: a dialog not yet
+   * opened, or a page showing its success state instead. Asking an unconnected `useForm`
+   * instance for its errors makes rc-field-form warn that it "is not connected to any Form
+   * element". Defaults to true.
+   */
+  enabled?: boolean;
+}
 
 /**
  * Keeps a form's validation messages in the interface language when it changes (#74).
@@ -17,9 +29,14 @@ import { retranslateSchemaErrors } from '../lib/apiErrors';
  *   in the new language.
  *
  * Fields with no message stay quiet. Switching language must not surface errors the person has not
- * yet triggered.
+ * yet triggered. A message the rules no longer produce is the server's (`applyApiError` put it
+ * there), so it is put back as it was rather than cleared: it has no key to re-translate, but losing
+ * it would make a rejected value look accepted.
  */
-export function useRetranslateFormErrors(form: FormInstance, schema?: ZodType): void {
+export function useRetranslateFormErrors(
+  form: FormInstance,
+  { schema, enabled = true }: RetranslateOptions = {},
+): void {
   const { t, i18n } = useTranslation();
   const language = i18n.language;
   const previous = useRef(language);
@@ -29,19 +46,24 @@ export function useRetranslateFormErrors(form: FormInstance, schema?: ZodType): 
       return;
     }
     previous.current = language;
-
-    const showing = form
-      .getFieldsError()
-      .filter((field) => field.errors.length > 0)
-      .map((field) => field.name);
-    if (showing.length === 0) {
+    if (!enabled) {
       return;
     }
 
+    const before = form.getFieldsError().filter((field) => field.errors.length > 0);
+    if (before.length === 0) {
+      return;
+    }
+    const showing = before.map((field) => field.name);
+
     if (schema === undefined) {
+      const restore = () => {
+        const kept = keptServerErrors(before, form.getFieldsError(showing));
+        if (kept.length > 0) form.setFields(kept);
+      };
       // Rejects when the fields are still invalid, which is the expected outcome here: the form has
       // already re-placed the messages, in the new language, by then.
-      form.validateFields(showing).catch(() => undefined);
+      form.validateFields(showing).then(restore, restore);
     } else {
       retranslateSchemaErrors(
         schema,
@@ -51,5 +73,5 @@ export function useRetranslateFormErrors(form: FormInstance, schema?: ZodType): 
         t,
       );
     }
-  }, [form, language, schema, t]);
+  }, [enabled, form, language, schema, t]);
 }

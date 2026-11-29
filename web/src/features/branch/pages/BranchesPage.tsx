@@ -66,7 +66,8 @@ export function BranchesPage() {
 
   const [editing, setEditing] = useState<Editing>(null);
   const [form] = Form.useForm<BranchFormValues>();
-  useRetranslateFormErrors(form);
+  // The form lives in the dialog, which renders only once opened.
+  useRetranslateFormErrors(form, { enabled: editing !== null });
 
   const canAdminister = can('CLAN_ADMIN');
   const rootBranch = branches?.[0];

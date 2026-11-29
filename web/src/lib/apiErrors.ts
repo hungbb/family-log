@@ -191,3 +191,27 @@ export function retranslateSchemaErrors(
     form.setFields(fields);
   }
 }
+
+/** A field's name and its messages, as AntD's `getFieldsError` reports them. */
+interface FieldErrors {
+  name: (string | number)[];
+  errors: string[];
+}
+
+/**
+ * The messages to put back after re-running a form's rules: those of every field that had some
+ * before and has none now.
+ *
+ * A rule that passes clears its field, including a message it never produced. That one came from
+ * the server through `applyApiError`, and clearing it on a language switch made a value the server
+ * rejected look accepted (#74). A field still failing keeps the rules' new, re-translated message.
+ */
+export function keptServerErrors(
+  before: readonly FieldErrors[],
+  after: readonly FieldErrors[],
+): FieldErrors[] {
+  const now = new Map(after.map((field) => [JSON.stringify(field.name), field.errors]));
+  return before.filter(
+    (field) => field.errors.length > 0 && (now.get(JSON.stringify(field.name)) ?? []).length === 0,
+  );
+}

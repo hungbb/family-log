@@ -28,10 +28,11 @@ export function ResetPasswordPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [form] = Form.useForm<ResetPasswordValues>();
-  useRetranslateFormErrors(form, resetPasswordSchema);
   const [submitting, setSubmitting] = useState(false);
 
   const token = searchParams.get('token');
+  // Without a token the page shows a dead-link notice instead of the form.
+  useRetranslateFormErrors(form, { schema: resetPasswordSchema, enabled: token !== null });
 
   const onFinish = async (values: ResetPasswordValues) => {
     if (token === null) {

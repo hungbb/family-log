@@ -70,7 +70,8 @@ export function PersonFormModal({ clanId, open, mode, onClose, onSaved }: Person
   const { t } = useTranslation();
   const { message, modal } = AntApp.useApp();
   const [form] = Form.useForm<PersonFormValues>();
-  useRetranslateFormErrors(form);
+  // A closed dialog has no form on screen; one never opened has none mounted at all.
+  useRetranslateFormErrors(form, { enabled: open });
 
   const createPerson = useCreatePerson(clanId);
   const updatePerson = useUpdatePerson(clanId);
