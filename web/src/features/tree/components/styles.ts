@@ -210,3 +210,13 @@ export const HelpBesideCount = styled.span`
   display: block;
   padding-inline-end: 96px;
 `;
+
+/**
+ * A button's visible label, hidden on a phone so the button shows only its icon. The button must
+ * carry an `aria-label` too, so it keeps its name once this text is gone.
+ */
+export const ActionLabel = styled.span`
+  @media (max-width: 640px) {
+    display: none;
+  }
+`;

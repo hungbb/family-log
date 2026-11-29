@@ -8,7 +8,7 @@ import { useAuth } from '../../../hooks/useAuth';
 import { useRetranslateFormErrors } from '../../../hooks/useRetranslateFormErrors';
 import { applyApiError, toMessage, validateWithSchema } from '../../../lib/apiErrors';
 import { AuthLayout } from '../components/AuthLayout';
-import { Footer, Hint } from '../components/styles';
+import { Footer } from '../components/styles';
 import { PASSWORD_MIN_LENGTH, registerSchema, type RegisterValues } from '../model/schemas';
 
 /**
@@ -81,10 +81,15 @@ export function RegisterPage() {
           />
         </Form.Item>
 
-        <Form.Item name="password" label={t('auth.field.password')}>
+        {/* `extra`, not a paragraph after the item: attached to the field, with the item's own spacing
+            below it rather than none between the hint and the button (#74). */}
+        <Form.Item
+          name="password"
+          label={t('auth.field.password')}
+          extra={t('auth.register.passwordHint', { count: PASSWORD_MIN_LENGTH })}
+        >
           <Input.Password autoComplete="new-password" size="large" />
         </Form.Item>
-        <Hint>{t('auth.register.passwordHint', { count: PASSWORD_MIN_LENGTH })}</Hint>
 
         <Form.Item>
           <Button type="primary" htmlType="submit" size="large" block loading={submitting}>

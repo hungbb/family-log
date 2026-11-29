@@ -132,3 +132,11 @@ export const MetaBesideCount = styled(Meta)`
   display: block;
   padding-inline-end: 96px;
 `;
+
+/** The "find yourself" banner's text with its button underneath, not squeezed beside it. */
+export const BannerBody = styled.span`
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: ${({ theme }) => theme.space(2)};
+`;

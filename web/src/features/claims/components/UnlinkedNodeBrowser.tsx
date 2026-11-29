@@ -97,6 +97,9 @@ export function UnlinkedNodeBrowser({ clanId }: UnlinkedNodeBrowserProps) {
         <Skeleton active />
       ) : (
         <List
+          // Vertical, so "This is me" sits under each candidate. Beside it on a phone, the family
+          // context wrapped to four to six lines (#74).
+          itemLayout="vertical"
           dataSource={data?.content ?? []}
           locale={{ emptyText: <Empty description={t('claims.browse.empty')} /> }}
           pagination={

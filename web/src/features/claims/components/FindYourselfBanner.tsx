@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
 import { useMyClaims, useMyLinkedNode } from '../hooks/useClaims';
+import { BannerBody } from '../pages/styles';
 
 interface FindYourselfBannerProps {
   clanId: string;
@@ -37,17 +38,23 @@ export function FindYourselfBanner({ clanId }: FindYourselfBannerProps) {
       type="info"
       showIcon
       message={t('claims.banner.title')}
-      description={t('claims.banner.body')}
-      action={
-        <Button
-          size="small"
-          type="primary"
-          onClick={() => {
-            void navigate(`/clans/${clanId}/claims`);
-          }}
-        >
-          {t('claims.banner.action')}
-        </Button>
+      // The button sits under the text rather than in `action`. Beside it on a phone, the text was
+      // squeezed into a column two words wide and twelve lines tall (#74).
+      description={
+        <BannerBody>
+          <span>{t('claims.banner.body')}</span>
+          <span>
+            <Button
+              size="small"
+              type="primary"
+              onClick={() => {
+                void navigate(`/clans/${clanId}/claims`);
+              }}
+            >
+              {t('claims.banner.action')}
+            </Button>
+          </span>
+        </BannerBody>
       }
     />
   );

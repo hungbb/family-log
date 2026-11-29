@@ -18,6 +18,7 @@ import { generationThroughMarriage } from '../model/generation';
 import { PersonFormModal, type PersonFormMode } from './PersonFormModal';
 import { RelationshipEditor } from './RelationshipEditor';
 import {
+  ActionLabel,
   NoteBody,
   PersonMeta,
   PersonName,
@@ -129,17 +130,26 @@ export function PersonDrawer({ clanId, personId, onClose, onOpenPerson }: Person
       extra={
         person !== undefined &&
         person.canEdit && (
+          // On a phone the labels hide and the buttons are icons, which leaves the name room. With
+          // both labels showing it wrapped one word per line (#74). The aria-labels keep the
+          // buttons named once the visible text is gone.
           <Space>
             <Button
               icon={<EditOutlined />}
+              aria-label={t('tree.action.edit')}
               onClick={() => {
                 setEditing({ kind: 'edit', person });
               }}
             >
-              {t('tree.action.edit')}
+              <ActionLabel>{t('tree.action.edit')}</ActionLabel>
             </Button>
-            <Button danger icon={<DeleteOutlined />} onClick={onDelete}>
-              {t('tree.action.delete')}
+            <Button
+              danger
+              icon={<DeleteOutlined />}
+              aria-label={t('tree.action.delete')}
+              onClick={onDelete}
+            >
+              <ActionLabel>{t('tree.action.delete')}</ActionLabel>
             </Button>
           </Space>
         )

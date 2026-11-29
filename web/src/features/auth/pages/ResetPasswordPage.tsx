@@ -88,10 +88,13 @@ export function ResetPasswordPage() {
         onFinish={(values) => void onFinish(values)}
         requiredMark={false}
       >
-        <Form.Item name="password" label={t('auth.field.newPassword')}>
+        <Form.Item
+          name="password"
+          label={t('auth.field.newPassword')}
+          extra={t('auth.register.passwordHint', { count: PASSWORD_MIN_LENGTH })}
+        >
           <Input.Password autoComplete="new-password" size="large" />
         </Form.Item>
-        <Hint>{t('auth.register.passwordHint', { count: PASSWORD_MIN_LENGTH })}</Hint>
 
         <Form.Item name="confirmPassword" label={t('auth.field.confirmPassword')}>
           <Input.Password autoComplete="new-password" size="large" />
