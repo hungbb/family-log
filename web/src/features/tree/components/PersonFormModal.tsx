@@ -244,10 +244,12 @@ export function PersonFormModal({ clanId, open, mode, onClose, onSaved }: Person
           </>
         )}
 
+        {/* `extra`, not `help`: `help` replaces the field's validation messages, so a note the server
+            rejected showed only this hint and the save failed without saying why. */}
         <Form.Item
           name="notesHtml"
           label={t('tree.field.notes')}
-          help={<HelpBesideCount>{t('tree.field.notesHelp')}</HelpBesideCount>}
+          extra={<HelpBesideCount>{t('tree.field.notesHelp')}</HelpBesideCount>}
         >
           <Input.TextArea rows={4} maxLength={4000} showCount />
         </Form.Item>
