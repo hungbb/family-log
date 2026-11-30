@@ -1,5 +1,4 @@
 import { App as AntApp, Alert, Button, Result, Select, Table, Tag } from 'antd';
-import dayjs from 'dayjs';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
@@ -8,6 +7,7 @@ import { type ClanPermission } from '@/api/endpoints/clans.ts';
 import { type Grant } from '@/api/endpoints/permissions.ts';
 import { PermissionGate } from '@/components/feedback/PermissionGate';
 import { useMembers } from '@/features/members/hooks/useMembers.ts';
+import { useDateFormat } from '@/hooks/useDateFormat.ts';
 import {
   useGrants,
   useMyPermissions,
@@ -56,6 +56,7 @@ const ALL_PERMISSIONS: ClanPermission[] = [
  */
 export function PermissionsPage() {
   const { t } = useTranslation();
+  const { formatDate } = useDateFormat();
   const { message, modal } = AntApp.useApp();
   const { clanId = '' } = useParams();
   const { can, isLoading: permissionsLoading } = usePermissions(clanId);
@@ -205,7 +206,7 @@ export function PermissionsPage() {
               dataIndex: 'grantedAt',
               render: (_value, grant) => (
                 <>
-                  <Meta>{dayjs(grant.grantedAt).format('YYYY-MM-DD')}</Meta>
+                  <Meta>{formatDate(grant.grantedAt)}</Meta>
                   {grant.grantedByName !== undefined && (
                     <HolderEmail>{grant.grantedByName}</HolderEmail>
                   )}
@@ -219,7 +220,7 @@ export function PermissionsPage() {
                 grant.expiresAt === undefined ? (
                   <Meta>{t('permissions.noExpiry')}</Meta>
                 ) : (
-                  <Meta>{dayjs(grant.expiresAt).format('YYYY-MM-DD')}</Meta>
+                  <Meta>{formatDate(grant.expiresAt)}</Meta>
                 ),
             },
             {

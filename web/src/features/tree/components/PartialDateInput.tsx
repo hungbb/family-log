@@ -2,6 +2,7 @@ import { Checkbox, Input, InputNumber, Segmented, Select } from 'antd';
 import { useTranslation } from 'react-i18next';
 
 import { type DatePrecision, type PartialDate } from '@/api/endpoints/persons.ts';
+import { useDateFormat } from '@/hooks/useDateFormat.ts';
 
 import { withField, withLunarText, withPrecision } from '../model/partialDate';
 
@@ -37,6 +38,7 @@ const PRECISIONS: DatePrecision[] = ['UNKNOWN', 'YEAR', 'MONTH', 'EXACT', 'RANGE
  */
 export function PartialDateInput({ value, onChange, disabled, label }: PartialDateInputProps) {
   const { t } = useTranslation();
+  const { dayFirst } = useDateFormat();
   const precision = value?.precision ?? 'UNKNOWN';
 
   // Every edit produces the next whole date — or `undefined` when nothing is left — through the
@@ -53,6 +55,57 @@ export function PartialDateInput({ value, onChange, disabled, label }: PartialDa
   const onPrecisionChange = (next: DatePrecision) => {
     emit(withPrecision(value, next, new Date().getFullYear()));
   };
+
+  const showMonth = precision === 'MONTH' || precision === 'EXACT';
+  const showDay = precision === 'EXACT';
+
+  const yearField = (
+    <InputNumber
+      key="year"
+      disabled={disabled ?? false}
+      min={1}
+      max={2999}
+      value={value?.year ?? null}
+      aria-label={t('tree.date.year')}
+      placeholder={t('tree.date.year')}
+      onChange={(year) => {
+        emit(withField(value, { year: year ?? undefined }));
+      }}
+    />
+  );
+  const monthField = showMonth && (
+    <InputNumber
+      key="month"
+      disabled={disabled ?? false}
+      min={1}
+      max={12}
+      value={value?.month ?? null}
+      aria-label={t('tree.date.month')}
+      placeholder={t('tree.date.month')}
+      onChange={(month) => {
+        emit(withField(value, { month: month ?? undefined }));
+      }}
+    />
+  );
+  const dayField = showDay && (
+    <InputNumber
+      key="day"
+      disabled={disabled ?? false}
+      min={1}
+      max={31}
+      value={value?.day ?? null}
+      aria-label={t('tree.date.day')}
+      placeholder={t('tree.date.day')}
+      onChange={(day) => {
+        emit(withField(value, { day: day ?? undefined }));
+      }}
+    />
+  );
+  // Fields in the order the language writes a date (#79): ngày, tháng, năm in Vietnamese — the
+  // same order the date is displayed in — and year first in English, as it has always been.
+  const dateFields = dayFirst
+    ? [dayField, monthField, yearField]
+    : [yearField, monthField, dayField];
 
   return (
     <DateField>
@@ -81,45 +134,7 @@ export function PartialDateInput({ value, onChange, disabled, label }: PartialDa
 
       {precision !== 'UNKNOWN' && (
         <DateFieldRow>
-          <InputNumber
-            disabled={disabled ?? false}
-            min={1}
-            max={2999}
-            value={value?.year ?? null}
-            aria-label={t('tree.date.year')}
-            placeholder={t('tree.date.year')}
-            onChange={(year) => {
-              emit(withField(value, { year: year ?? undefined }));
-            }}
-          />
-
-          {(precision === 'MONTH' || precision === 'EXACT') && (
-            <InputNumber
-              disabled={disabled ?? false}
-              min={1}
-              max={12}
-              value={value?.month ?? null}
-              aria-label={t('tree.date.month')}
-              placeholder={t('tree.date.month')}
-              onChange={(month) => {
-                emit(withField(value, { month: month ?? undefined }));
-              }}
-            />
-          )}
-
-          {precision === 'EXACT' && (
-            <InputNumber
-              disabled={disabled ?? false}
-              min={1}
-              max={31}
-              value={value?.day ?? null}
-              aria-label={t('tree.date.day')}
-              placeholder={t('tree.date.day')}
-              onChange={(day) => {
-                emit(withField(value, { day: day ?? undefined }));
-              }}
-            />
-          )}
+          {dateFields}
 
           {precision === 'RANGE' && (
             <InputNumber

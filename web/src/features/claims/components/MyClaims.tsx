@@ -1,8 +1,8 @@
 import { App as AntApp, Button, List, Tag } from 'antd';
-import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 
 import { type ClaimStatus, type NodeClaim } from '@/api/endpoints/claims.ts';
+import { useDateFormat } from '@/hooks/useDateFormat.ts';
 import { toMessage } from '@/lib/apiErrors.ts';
 import { declineReason } from '@/lib/claimClosure.ts';
 
@@ -39,6 +39,7 @@ export function MyClaims() {
  */
 function MyClaimRow({ claim }: { claim: NodeClaim }) {
   const { t } = useTranslation();
+  const { formatDate } = useDateFormat();
   const reason = declineReason(claim.closureCode, claim.decisionReason, t);
   const { message } = AntApp.useApp();
   const cancel = useCancelClaim(claim.clanId);
@@ -76,10 +77,7 @@ function MyClaimRow({ claim }: { claim: NodeClaim }) {
         description={
           <>
             <Meta>
-              {[
-                claim.clanName,
-                t('claims.mine.sentOn', { date: dayjs(claim.createdAt).format('YYYY-MM-DD') }),
-              ]
+              {[claim.clanName, t('claims.mine.sentOn', { date: formatDate(claim.createdAt) })]
                 .filter((part) => part !== undefined && part !== '')
                 .join(' · ')}
             </Meta>

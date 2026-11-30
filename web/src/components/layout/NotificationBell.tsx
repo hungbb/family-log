@@ -1,9 +1,10 @@
 import { BellOutlined } from '@ant-design/icons';
 import { Badge, Button, Dropdown, Empty, List, Spin } from 'antd';
-import dayjs from 'dayjs';
 import { type TFunction } from 'i18next';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+
+import { useDateFormat } from '@/hooks/useDateFormat.ts';
 
 import { type AppNotification } from '../../api/endpoints/notifications';
 import { useMarkRead, useNotifications, useUnreadCount } from '../../hooks/useNotifications';
@@ -27,6 +28,7 @@ import { NotificationItem, NotificationList, NotificationText, NotificationTime 
  */
 export function NotificationBell() {
   const { t } = useTranslation();
+  const { formatDateTime } = useDateFormat();
   const [open, setOpen] = useState(false);
   const { data: count } = useUnreadCount();
   const { data, isPending } = useNotifications(open);
@@ -56,9 +58,7 @@ export function NotificationBell() {
               }}
             >
               <NotificationText>{describe(item, t)}</NotificationText>
-              <NotificationTime>
-                {dayjs(item.createdAt).format('YYYY-MM-DD HH:mm')}
-              </NotificationTime>
+              <NotificationTime>{formatDateTime(item.createdAt)}</NotificationTime>
             </NotificationItem>
           )}
         />
