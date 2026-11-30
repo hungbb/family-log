@@ -328,7 +328,7 @@ export function layoutTree(roots: CoupleNode[], options: LayoutOptions): TreeLay
   const stacks: LaidOutStack[] = [];
   const slotOfPerson = new Map<string, string>();
   /** Where a family's connector leaves its slot, keyed by family key. */
-  const descentPoints = new Map<string, { x: number; y: number }>();
+  const descentPoints = new Map<string, Descent>();
   /** How a stacked child is reached: down a trunk beside its column and in from the side. */
   const stackRoutes = new Map<string, StackRoute>();
 
@@ -371,15 +371,19 @@ export function layoutTree(roots: CoupleNode[], options: LayoutOptions): TreeLay
       collapsed: collapsed.has(node.key) && node.children.length > 0,
     });
 
-    // A family's connector leaves from the gap between the two cards it joins; a family with no
-    // recorded spouse leaves from under the anchor, which is where a one-parent line belongs.
+    // A family's connector leaves from the middle of the marriage bar and drops through the gap
+    // between the two cards it joins, so the line from child to parents is unbroken (#81); a family
+    // with no recorded spouse leaves from under the anchor, which is where a one-parent line belongs.
     const anchorCard = cards[0];
     if (anchorCard === undefined) return;
 
     let spouseIndex = 0;
     for (const family of node.families) {
       if (family.spouse === undefined) {
-        descentPoints.set(family.key, bottomCentre(anchorCard, orientation));
+        descentPoints.set(family.key, {
+          from: bottomCentre(anchorCard, orientation),
+          edge: farEdge(anchorCard, orientation),
+        });
         continue;
       }
       const left = cards[spouseIndex];
@@ -392,7 +396,10 @@ export function layoutTree(roots: CoupleNode[], options: LayoutOptions): TreeLay
         unionType: family.union?.unionType ?? 'PRIMARY',
         ...connector(left, right, orientation),
       });
-      descentPoints.set(family.key, midpointBetween(left, right, orientation));
+      descentPoints.set(family.key, {
+        from: midpointOfBar(left, right, orientation),
+        edge: farEdge(left, orientation),
+      });
     }
   };
 
@@ -504,6 +511,17 @@ interface Point {
   y: number;
 }
 
+/** Where a family's connector starts, and where its parents' cards end on the depth axis. */
+interface Descent {
+  from: Point;
+  /**
+   * The depth position of the parents' far edge. Turns are measured from here rather than from
+   * `from`, so a couple's line (which starts on the bar, mid-card) turns on the same line as a
+   * one-parent line (which starts at the card's edge).
+   */
+  edge: number;
+}
+
 function boundsOf(cards: { x: number; y: number; width: number; height: number }[]): TreeBounds {
   if (cards.length === 0) return { minX: 0, minY: 0, maxX: 0, maxY: 0 };
   let minX = Infinity;
@@ -552,11 +570,15 @@ function connector(
       };
 }
 
-function midpointBetween(left: LaidOutCard, right: LaidOutCard, orientation: Orientation): Point {
+/** The middle of the marriage bar between two cards: where their children's connector starts. */
+function midpointOfBar(left: LaidOutCard, right: LaidOutCard, orientation: Orientation): Point {
   const bar = connector(left, right, orientation);
-  return orientation === 'vertical'
-    ? { x: (bar.x1 + bar.x2) / 2, y: left.y + left.height }
-    : { x: left.x + left.width, y: (bar.y1 + bar.y2) / 2 };
+  return { x: (bar.x1 + bar.x2) / 2, y: (bar.y1 + bar.y2) / 2 };
+}
+
+/** Where a card ends on the depth axis: its bottom when vertical, its right side when horizontal. */
+function farEdge(card: LaidOutCard, orientation: Orientation): number {
+  return orientation === 'vertical' ? card.y + card.height : card.x + card.width;
 }
 
 /**
@@ -566,12 +588,12 @@ function midpointBetween(left: LaidOutCard, right: LaidOutCard, orientation: Ori
  * suggestion. The turn is halfway down the generation gap, so every connector in a generation turns
  * on the same line and the result looks like a diagram rather than a bundle of wires.
  */
-function elbow(from: Point, to: Point, orientation: Orientation): string {
+function elbow({ from, edge }: Descent, to: Point, orientation: Orientation): string {
   if (orientation === 'vertical') {
-    const turn = from.y + (to.y - from.y) / 2;
+    const turn = edge + (to.y - edge) / 2;
     return `M ${from.x} ${from.y} V ${turn} H ${to.x} V ${to.y}`;
   }
-  const turn = from.x + (to.x - from.x) / 2;
+  const turn = edge + (to.x - edge) / 2;
   return `M ${from.x} ${from.y} H ${turn} V ${to.y} H ${to.x}`;
 }
 
@@ -580,10 +602,10 @@ function elbow(from: Point, to: Point, orientation: Orientation): string {
  * trunk, down the trunk, and in from the side. Every child in a column shares the trunk, so the
  * column reads as one family hanging from one line.
  */
-function stackElbow(from: Point, route: StackRoute, orientation: Orientation): string {
+function stackElbow({ from, edge }: Descent, route: StackRoute, orientation: Orientation): string {
   const fromAlong = orientation === 'vertical' ? from.x : from.y;
   const fromDepth = orientation === 'vertical' ? from.y : from.x;
-  const turn = fromDepth + (route.top - fromDepth) / 2;
+  const turn = edge + (route.top - edge) / 2;
   const at = (alongPos: number, depthPos: number) =>
     orientation === 'vertical'
       ? `${String(alongPos)} ${String(depthPos)}`
