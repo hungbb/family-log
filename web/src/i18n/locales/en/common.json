@@ -526,6 +526,9 @@
       "editTitle": "Edit this person",
       "childOf": "Child of",
       "spouseOf": "Spouse of",
+      "otherParent": "Other parent",
+      "otherParentHelp": "The child is recorded under this marriage, with both parents. Choose another marriage, or only this parent, if that is what the book says.",
+      "singleParent": "Only this parent",
       "branch": "Branch"
     },
     "gender": {

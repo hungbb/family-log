@@ -324,6 +324,8 @@ export function PersonDrawer({ clanId, personId, onClose, onOpenPerson }: Person
                       kind: 'create',
                       placementType: 'CHILD_OF_PARENT',
                       anchorPersonId: person.id,
+                      // So the child gets both parents from the principal marriage (#80).
+                      anchorUnions: person.unions,
                     });
                   }}
                 >

@@ -9,6 +9,7 @@ import {
   type PartialDate,
   type PersonDetail,
   type PlacementType,
+  type UnionLink,
 } from '@/api/endpoints/persons.ts';
 import { hasCode } from '@/api/errors.ts';
 import { useRetranslateFormErrors } from '@/hooks/useRetranslateFormErrors.ts';
@@ -17,6 +18,7 @@ import { validatedValues } from '@/lib/forms.ts';
 
 import { useBranches } from '../../branch';
 import { useCreatePerson, useUpdatePerson } from '../hooks/useTree';
+import { SINGLE_PARENT, childPlacement, defaultChildUnion } from '../model/childPlacement';
 import { deathFields } from '../model/deathFields';
 import { GENDERS } from '../model/visual';
 
@@ -24,9 +26,19 @@ import { PartialDateInput } from './PartialDateInput';
 import { PersonPicker } from './PersonPicker';
 import { HelpBesideCount } from './styles';
 
-/** What the form is doing: adding somebody, or correcting an existing record. */
+/**
+ * What the form is doing: adding somebody, or correcting an existing record.
+ *
+ * `anchorUnions` are the anchor's marriages, for a child: when given, the form offers which one the
+ * child is born into — both parents — and defaults to the live principal one (#80).
+ */
 export type PersonFormMode =
-  | { kind: 'create'; placementType: PlacementType; anchorPersonId?: string }
+  | {
+      kind: 'create';
+      placementType: PlacementType;
+      anchorPersonId?: string;
+      anchorUnions?: readonly UnionLink[];
+    }
   | { kind: 'edit'; person: PersonDetail };
 
 interface PersonFormModalProps {
@@ -51,6 +63,8 @@ interface PersonFormValues {
   birthOrder?: number;
   notesHtml?: string;
   anchorPersonId?: string;
+  /** The marriage a child is born into, or {@link SINGLE_PARENT}. */
+  unionId?: string;
   branchId?: string;
 }
 
@@ -82,6 +96,15 @@ export function PersonFormModal({ clanId, open, mode, onClose, onSaved }: Person
     isCreate && (mode.placementType === 'CHILD_OF_PARENT' || mode.placementType === 'SPOUSE_OF');
   const needsBranch = isCreate && mode.placementType === 'BRANCH_ROOT';
   const isDeceased = Form.useWatch('lifeStatus', form) === 'DECEASED';
+  const anchorUnions = isCreate ? (mode.anchorUnions ?? []) : [];
+  // The marriages belong to the person the form was opened from. Once somebody else is picked as
+  // the parent they no longer apply, and the child falls back to that one parent.
+  const watchedAnchor = Form.useWatch('anchorPersonId', form);
+  const offersUnion =
+    isCreate &&
+    mode.placementType === 'CHILD_OF_PARENT' &&
+    anchorUnions.length > 0 &&
+    (watchedAnchor === undefined || watchedAnchor === mode.anchorPersonId);
 
   useEffect(() => {
     if (!open) return;
@@ -105,6 +128,9 @@ export function PersonFormModal({ clanId, open, mode, onClose, onSaved }: Person
       form.setFieldsValue({
         lifeStatus: 'UNKNOWN',
         ...(mode.anchorPersonId === undefined ? {} : { anchorPersonId: mode.anchorPersonId }),
+        ...(mode.anchorUnions === undefined || mode.anchorUnions.length === 0
+          ? {}
+          : { unionId: defaultChildUnion(mode.anchorUnions) }),
       });
     }
   }, [open, mode, form]);
@@ -117,13 +143,18 @@ export function PersonFormModal({ clanId, open, mode, onClose, onSaved }: Person
         const created = await createPerson.mutateAsync({
           fullName: values.fullName,
           ...optional(values),
-          placement: {
-            type: mode.placementType,
-            ...(needsAnchor && values.anchorPersonId !== undefined
-              ? { personId: values.anchorPersonId }
-              : {}),
-            ...(needsBranch && values.branchId !== undefined ? { branchId: values.branchId } : {}),
-          },
+          placement:
+            offersUnion && values.anchorPersonId !== undefined
+              ? childPlacement(values.anchorPersonId, values.unionId)
+              : {
+                  type: mode.placementType,
+                  ...(needsAnchor && values.anchorPersonId !== undefined
+                    ? { personId: values.anchorPersonId }
+                    : {}),
+                  ...(needsBranch && values.branchId !== undefined
+                    ? { branchId: values.branchId }
+                    : {}),
+                },
         });
         onSaved?.(created.id);
       } else {
@@ -174,6 +205,26 @@ export function PersonFormModal({ clanId, open, mode, onClose, onSaved }: Person
             rules={[{ required: true, message: t('tree.validation.anchorRequired') }]}
           >
             <PersonPicker clanId={clanId} editableOnly />
+          </Form.Item>
+        )}
+
+        {offersUnion && (
+          <Form.Item
+            name="unionId"
+            label={t('tree.form.otherParent')}
+            extra={t('tree.form.otherParentHelp')}
+          >
+            <Select
+              options={[
+                ...anchorUnions.map((link) => ({
+                  value: link.union.id,
+                  label: `${link.partner.fullName} · ${t(`tree.unionType.${link.union.unionType}`)}`,
+                  // Both parents must be editable for the server to accept a child of the union.
+                  disabled: !link.partner.canEdit,
+                })),
+                { value: SINGLE_PARENT, label: t('tree.form.singleParent') },
+              ]}
+            />
           </Form.Item>
         )}
 
