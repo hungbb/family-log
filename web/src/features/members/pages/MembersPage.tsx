@@ -1,5 +1,4 @@
 import { App as AntApp, Badge, Button, Input, Select, Table, Tabs, Tag } from 'antd';
-import dayjs from 'dayjs';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
@@ -9,6 +8,7 @@ import { type Member } from '@/api/endpoints/members.ts';
 import { useBranches } from '@/features/branch';
 import { MemberPermissionsDrawer } from '@/features/permissions';
 import { useActiveClan } from '@/hooks/useActiveClan.ts';
+import { useDateFormat } from '@/hooks/useDateFormat.ts';
 import { toMessage } from '@/lib/apiErrors.ts';
 
 import { JoinRequestInbox } from '../components/JoinRequestInbox';
@@ -41,6 +41,7 @@ import {
  */
 export function MembersPage() {
   const { t } = useTranslation();
+  const { formatDate } = useDateFormat();
   const { message, modal } = AntApp.useApp();
   const navigate = useNavigate();
   const { clanId = '' } = useParams();
@@ -169,7 +170,7 @@ export function MembersPage() {
           {
             title: t('members.column.joined'),
             dataIndex: 'joinedAt',
-            render: (_value, member) => dayjs(member.joinedAt).format('YYYY-MM-DD'),
+            render: (_value, member) => formatDate(member.joinedAt),
           },
           {
             title: t('members.column.role'),

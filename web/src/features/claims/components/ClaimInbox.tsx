@@ -1,9 +1,9 @@
 import { App as AntApp, Button, Empty, Input, List, Modal, Skeleton, Tag } from 'antd';
-import dayjs from 'dayjs';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { type NodeClaim } from '@/api/endpoints/claims.ts';
+import { useDateFormat } from '@/hooks/useDateFormat.ts';
 import { toMessage } from '@/lib/apiErrors.ts';
 
 import { useApproveClaim, useClaims, useRejectClaim } from '../hooks/useClaims';
@@ -30,6 +30,7 @@ interface ClaimInboxProps {
  */
 export function ClaimInbox({ clanId }: ClaimInboxProps) {
   const { t } = useTranslation();
+  const { formatDate } = useDateFormat();
   const { message } = AntApp.useApp();
   const { data, isPending } = useClaims(clanId, 'PENDING');
   const approve = useApproveClaim(clanId);
@@ -95,7 +96,7 @@ export function ClaimInbox({ clanId }: ClaimInboxProps) {
                       claim.personGeneration !== undefined
                         ? t('claims.browse.generationOption', { n: claim.personGeneration })
                         : undefined,
-                      dayjs(claim.createdAt).format('YYYY-MM-DD'),
+                      formatDate(claim.createdAt),
                     ]
                       .filter((part) => part !== undefined && part !== '')
                       .join(' · ')}

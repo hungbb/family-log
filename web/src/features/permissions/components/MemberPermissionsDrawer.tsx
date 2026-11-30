@@ -1,11 +1,11 @@
 import { App as AntApp, Button, Descriptions, Drawer, Empty, List, Tag } from 'antd';
-import dayjs from 'dayjs';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { type Member } from '@/api/endpoints/members.ts';
 import { type Grant } from '@/api/endpoints/permissions.ts';
 import { PermissionGate } from '@/components/feedback/PermissionGate';
+import { useDateFormat } from '@/hooks/useDateFormat.ts';
 import { useGrants, useRevokeGrant } from '@/hooks/usePermissions.ts';
 import { toMessage } from '@/lib/apiErrors.ts';
 
@@ -39,6 +39,7 @@ export function MemberPermissionsDrawer({
   onClose,
 }: MemberPermissionsDrawerProps) {
   const { t } = useTranslation();
+  const { formatDate } = useDateFormat();
   const { message, modal } = AntApp.useApp();
   const [granting, setGranting] = useState(false);
 
@@ -89,7 +90,7 @@ export function MemberPermissionsDrawer({
               {
                 key: 'joined',
                 label: t('members.column.joined'),
-                children: dayjs(member.joinedAt).format('YYYY-MM-DD'),
+                children: formatDate(member.joinedAt),
               },
             ]}
           />
@@ -130,7 +131,7 @@ export function MemberPermissionsDrawer({
                         {grant.expiresAt !== undefined && (
                           <Meta>
                             {t('permissions.expiresOn', {
-                              date: dayjs(grant.expiresAt).format('YYYY-MM-DD'),
+                              date: formatDate(grant.expiresAt),
                             })}
                           </Meta>
                         )}
@@ -143,7 +144,7 @@ export function MemberPermissionsDrawer({
                           <Meta>
                             {t('permissions.grantedBy', {
                               name: grant.grantedByName,
-                              date: dayjs(grant.grantedAt).format('YYYY-MM-DD'),
+                              date: formatDate(grant.grantedAt),
                             })}
                           </Meta>
                         )}

@@ -1,12 +1,12 @@
 import { DownOutlined } from '@ant-design/icons';
 import { App as AntApp, Button, Dropdown, Input, Select, Table, Tag } from 'antd';
-import dayjs from 'dayjs';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { AdminUser } from '@/api/endpoints/admin.ts';
 import type { UserStatus } from '@/api/endpoints/auth.ts';
 import { useAuth } from '@/hooks/useAuth.ts';
+import { useDateFormat } from '@/hooks/useDateFormat.ts';
 import { toMessage } from '@/lib/apiErrors.ts';
 
 import { useAdminUsers, useUserAction, type UserAction } from '../hooks/useAdmin';
@@ -33,6 +33,7 @@ const CONFIRMED: ReadonlySet<UserAction> = new Set(['suspend', 'verifyEmail']);
  */
 export function UsersPanel() {
   const { t } = useTranslation();
+  const { formatDate, formatDateTime } = useDateFormat();
   const { message, modal } = AntApp.useApp();
   const { user: caller } = useAuth();
 
@@ -140,12 +141,12 @@ export function UsersPanel() {
             render: (_value, user) =>
               user.lastLoginAt === undefined
                 ? t('admin.users.never')
-                : dayjs(user.lastLoginAt).format('YYYY-MM-DD HH:mm'),
+                : formatDateTime(user.lastLoginAt),
           },
           {
             title: t('admin.users.column.created'),
             key: 'createdAt',
-            render: (_value, user) => dayjs(user.createdAt).format('YYYY-MM-DD'),
+            render: (_value, user) => formatDate(user.createdAt),
           },
           {
             title: t('admin.users.column.actions'),

@@ -1,5 +1,4 @@
 import { App as AntApp, Button, Form, Input, List, Select, Skeleton, Tag } from 'antd';
-import dayjs from 'dayjs';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -8,6 +7,7 @@ import { logoutAll } from '@/api/endpoints/auth.ts';
 import { MyClaims } from '@/features/claims';
 import { MyJoinRequests } from '@/features/members';
 import { useAuth } from '@/hooks/useAuth.ts';
+import { useDateFormat } from '@/hooks/useDateFormat.ts';
 import { toSupportedLocale } from '@/i18n/locale.ts';
 import { applyApiError, toMessage } from '@/lib/apiErrors.ts';
 
@@ -43,6 +43,7 @@ interface ProfileFormValues {
  */
 export function ProfilePage() {
   const { t, i18n } = useTranslation();
+  const { formatDateTime } = useDateFormat();
   const { message, modal } = AntApp.useApp();
   const { endSession } = useAuth();
   const { data: profile, isPending, error } = useProfile();
@@ -180,7 +181,7 @@ export function ProfilePage() {
                 <SessionMeta>
                   {[
                     session.ipAddress ?? t('account.sessions.unknownAddress'),
-                    dayjs(session.issuedAt).format('YYYY-MM-DD HH:mm'),
+                    formatDateTime(session.issuedAt),
                   ].join(' · ')}
                 </SessionMeta>
               </SessionRow>

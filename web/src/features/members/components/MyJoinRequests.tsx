@@ -1,8 +1,8 @@
 import { App as AntApp, Button, List, Tag } from 'antd';
-import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
 
 import { type JoinRequestStatus } from '@/api/endpoints/joinRequests.ts';
+import { useDateFormat } from '@/hooks/useDateFormat.ts';
 import { toMessage } from '@/lib/apiErrors.ts';
 
 import { useCancelJoinRequest, useMyJoinRequests } from '../hooks/useMembers';
@@ -19,6 +19,7 @@ import { RequestMeta } from '../pages/styles';
  */
 export function MyJoinRequests() {
   const { t } = useTranslation();
+  const { formatDate } = useDateFormat();
   const { message } = AntApp.useApp();
   const { data, isPending } = useMyJoinRequests();
   const cancel = useCancelJoinRequest();
@@ -64,7 +65,7 @@ export function MyJoinRequests() {
                   {[
                     request.targetBranchName,
                     t('members.myRequests.sentOn', {
-                      date: dayjs(request.createdAt).format('YYYY-MM-DD'),
+                      date: formatDate(request.createdAt),
                     }),
                   ]
                     .filter((part) => part !== undefined && part !== '')

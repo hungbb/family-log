@@ -9,12 +9,12 @@ import {
   Skeleton,
   Switch,
 } from 'antd';
-import dayjs from 'dayjs';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { MailSecurity, MailSettings, MailSettingsInput } from '@/api/endpoints/admin.ts';
 import { isApiError } from '@/api/errors.ts';
+import { useDateFormat } from '@/hooks/useDateFormat.ts';
 import { applyApiError, toMessage } from '@/lib/apiErrors.ts';
 
 import { useMailSettings, useSendTestMail, useUpdateMailSettings } from '../hooks/useAdmin';
@@ -63,6 +63,7 @@ function blankToNull(value: string | undefined): string | null {
  */
 export function MailSettingsPanel() {
   const { t } = useTranslation();
+  const { formatDateTime } = useDateFormat();
   const { message } = AntApp.useApp();
   const [form] = Form.useForm<FormValues>();
   const [testTo, setTestTo] = useState('');
@@ -193,7 +194,7 @@ export function MailSettingsPanel() {
         </FormActions>
         <Hint>
           {t('admin.mail.updatedAt', {
-            when: dayjs(settings.updatedAt).format('YYYY-MM-DD HH:mm'),
+            when: formatDateTime(settings.updatedAt),
           })}
         </Hint>
       </Form>
