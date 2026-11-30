@@ -2,17 +2,16 @@ import i18n from 'i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { initReactI18next } from 'react-i18next';
 
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES, toSupportedLocale } from './locale';
 import en from './locales/en/common.json';
 import vi from './locales/vi/common.json';
 
-/**
- * Vietnamese is the default and the reference locale (NFR-8): it is what the product is for, and
- * `en` is the translation, not the other way round. `vi` is therefore also the fallback — an
- * untranslated key should surface Vietnamese, never an English string in a Vietnamese interface.
+export { DEFAULT_LOCALE, SUPPORTED_LOCALES, type SupportedLocale } from './locale';
+
+/*
+ * `vi` is the default (NFR-8) and therefore also the fallback: an untranslated key should surface
+ * Vietnamese, never an English string in a Vietnamese interface.
  */
-export const DEFAULT_LOCALE = 'vi';
-export const SUPPORTED_LOCALES = ['vi', 'en'] as const;
-export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
 
 export const resources = {
   vi: { common: vi },
@@ -28,8 +27,7 @@ export const resources = {
  */
 i18n.on('languageChanged', (language) => {
   if (typeof document !== 'undefined') {
-    document.documentElement.lang =
-      SUPPORTED_LOCALES.find((locale) => language.startsWith(locale)) ?? DEFAULT_LOCALE;
+    document.documentElement.lang = toSupportedLocale(language);
   }
 });
 
@@ -42,8 +40,14 @@ void i18n
     supportedLngs: [...SUPPORTED_LOCALES],
     defaultNS: 'common',
     ns: ['common'],
+    /*
+     * Only a choice the person made picks the language (#78): a language switch or the profile
+     * page saves it here, and signing in applies the account's (see `useAccountLocale`). The
+     * browser's language is not consulted — a relative abroad on an English phone is exactly who
+     * should still land in Vietnamese. With nothing saved, i18next falls back to `vi`.
+     */
     detection: {
-      order: ['localStorage', 'navigator'],
+      order: ['localStorage'],
       lookupLocalStorage: 'giaky.locale',
       caches: ['localStorage'],
     },
