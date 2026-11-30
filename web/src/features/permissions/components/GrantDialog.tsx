@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { type ClanPermission } from '@/api/endpoints/clans.ts';
 import { type Member } from '@/api/endpoints/members.ts';
 import { type CreateGrantInput, type ScopeType } from '@/api/endpoints/permissions.ts';
+import { useDateFormat } from '@/hooks/useDateFormat.ts';
 import { useCreateGrant, useGrantable } from '@/hooks/usePermissions.ts';
 import { toMessage } from '@/lib/apiErrors.ts';
 
@@ -44,6 +45,7 @@ export function GrantDialog(props: GrantDialogProps) {
 
 function GrantForm({ clanId, open, onClose, members, presetUserId }: GrantDialogProps) {
   const { t } = useTranslation();
+  const { dateFormat } = useDateFormat();
   const { message } = AntApp.useApp();
   const { data: grantable, isPending } = useGrantable(clanId, open);
   const createGrant = useCreateGrant(clanId);
@@ -181,7 +183,7 @@ function GrantForm({ clanId, open, onClose, members, presetUserId }: GrantDialog
           extra={t('permissions.grant.expiresHint')}
         >
           <FieldRow>
-            <DatePicker value={expiresAt} onChange={setExpiresAt} />
+            <DatePicker value={expiresAt} onChange={setExpiresAt} format={dateFormat} />
           </FieldRow>
         </Form.Item>
       </Form>

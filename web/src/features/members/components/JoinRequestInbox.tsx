@@ -1,10 +1,10 @@
 import { App as AntApp, Button, Empty, Input, List, Modal, Select, Skeleton, Tag } from 'antd';
-import dayjs from 'dayjs';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { flattenBranches, type Branch } from '@/api/endpoints/branches.ts';
 import { type JoinRequest } from '@/api/endpoints/joinRequests.ts';
+import { useDateFormat } from '@/hooks/useDateFormat.ts';
 import { toMessage } from '@/lib/apiErrors.ts';
 
 import {
@@ -32,6 +32,7 @@ interface JoinRequestInboxProps {
  */
 export function JoinRequestInbox({ clanId, branches }: JoinRequestInboxProps) {
   const { t } = useTranslation();
+  const { formatDate } = useDateFormat();
   const { message } = AntApp.useApp();
   const { data, isPending } = useClanJoinRequests(clanId, 'PENDING');
   const approve = useApproveJoinRequest(clanId);
@@ -104,7 +105,7 @@ export function JoinRequestInbox({ clanId, branches }: JoinRequestInboxProps) {
                     {[
                       request.requesterEmail,
                       request.targetBranchName ?? t('members.inbox.wholeClan'),
-                      dayjs(request.createdAt).format('YYYY-MM-DD'),
+                      formatDate(request.createdAt),
                     ]
                       .filter((part) => part !== undefined && part !== '')
                       .join(' · ')}

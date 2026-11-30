@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import styled, { createGlobalStyle } from 'styled-components';
 
+import { useDateFormat } from '@/hooks/useDateFormat.ts';
+
 import { type TreeGraph } from '../../model/buildGraph';
 import { formatGeneration } from '../../model/format';
 import { intersects, type TreeBounds, type TreeLayout } from '../../model/layout';
@@ -124,6 +126,7 @@ interface PrintSheetProps {
 
 export function PrintSheet({ layout, graph, plan, title, myPersonId, onDone }: PrintSheetProps) {
   const { t } = useTranslation();
+  const { formatDate } = useDateFormat();
 
   useEffect(() => {
     const afterPrint = () => {
@@ -144,7 +147,9 @@ export function PrintSheet({ layout, graph, plan, title, myPersonId, onDone }: P
   }, [onDone]);
 
   const pages = plan.tiles.length;
-  const printedOn = new Date().toLocaleDateString();
+  // The interface language, not the browser's: a Vietnamese tree printed from an English browser
+  // still reads 30/11/2026 (#79).
+  const printedOn = formatDate(new Date());
 
   return createPortal(
     <div data-tree-print="">
