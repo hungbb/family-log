@@ -524,6 +524,9 @@
       "editTitle": "Sửa thông tin",
       "childOf": "Con của",
       "spouseOf": "Vợ/chồng của",
+      "otherParent": "Cha/mẹ còn lại",
+      "otherParentHelp": "Người con được ghi dưới cuộc hôn nhân này, có đủ cả cha và mẹ. Chọn cuộc hôn nhân khác, hoặc chỉ một người, nếu gia phả ghi như vậy.",
+      "singleParent": "Chỉ người này",
       "branch": "Chi"
     },
     "gender": {
