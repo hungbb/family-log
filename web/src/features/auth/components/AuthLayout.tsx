@@ -2,7 +2,7 @@ import { Segmented } from 'antd';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { SUPPORTED_LOCALES } from '../../../i18n';
+import { SUPPORTED_LOCALES, toSupportedLocale } from '../../../i18n/locale';
 
 import { Brand, BrandMark, BrandName, FormCard, Page, Panel, Subtitle, Title } from './styles';
 
@@ -23,7 +23,7 @@ interface AuthLayoutProps {
  */
 export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProps) {
   const { t, i18n } = useTranslation();
-  const currentLocale = SUPPORTED_LOCALES.find((locale) => i18n.language.startsWith(locale));
+  const currentLocale = toSupportedLocale(i18n.language);
 
   return (
     <Page>
@@ -45,7 +45,7 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
           <Segmented
             size="small"
             aria-label={t('language.label')}
-            value={currentLocale ?? SUPPORTED_LOCALES[0]}
+            value={currentLocale}
             onChange={(value) => {
               void i18n.changeLanguage(value);
             }}

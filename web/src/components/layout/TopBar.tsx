@@ -11,9 +11,10 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
 import { useAuth } from '../../hooks/useAuth';
+import { useChooseLanguage } from '../../hooks/useLanguage';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useSuperAdmin } from '../../hooks/useSuperAdmin';
-import { SUPPORTED_LOCALES, type SupportedLocale } from '../../i18n';
+import { SUPPORTED_LOCALES, toSupportedLocale } from '../../i18n/locale';
 
 import { ClanSwitcher } from './ClanSwitcher';
 import { NotificationBell } from './NotificationBell';
@@ -45,8 +46,8 @@ export function AppTopBar({ collapsed, onToggleSidebar }: TopBarProps) {
   const { user, endSession } = useAuth();
   const { isSuperAdmin } = useSuperAdmin();
   const compact = useMediaQuery(COMPACT_TOP_BAR_QUERY);
-  const currentLocale: SupportedLocale =
-    SUPPORTED_LOCALES.find((locale) => i18n.language.startsWith(locale)) ?? SUPPORTED_LOCALES[0];
+  const chooseLanguage = useChooseLanguage();
+  const currentLocale = toSupportedLocale(i18n.language);
 
   const languageItems = compact
     ? [
@@ -87,7 +88,7 @@ export function AppTopBar({ collapsed, onToggleSidebar }: TopBarProps) {
           aria-label={t('language.label')}
           value={currentLocale}
           onChange={(value) => {
-            void i18n.changeLanguage(value);
+            chooseLanguage(value);
           }}
           options={SUPPORTED_LOCALES.map((locale) => ({
             value: locale,
@@ -111,7 +112,7 @@ export function AppTopBar({ collapsed, onToggleSidebar }: TopBarProps) {
           ],
           onClick: ({ key }) => {
             if (key.startsWith(LOCALE_KEY_PREFIX)) {
-              void i18n.changeLanguage(key.slice(LOCALE_KEY_PREFIX.length));
+              chooseLanguage(toSupportedLocale(key.slice(LOCALE_KEY_PREFIX.length)));
               return;
             }
             if (key === 'profile') {

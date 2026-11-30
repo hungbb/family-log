@@ -10,6 +10,7 @@ import { ThemeProvider } from 'styled-components';
 
 import { ApiError } from './api/errors';
 import { SplashScreen } from './components/feedback/SplashScreen';
+import { useApplyAccountLocale } from './hooks/useLanguage';
 import { useSessionBootstrap } from './hooks/useSessionBootstrap';
 import i18n from './i18n';
 import { router } from './router/routes';
@@ -64,6 +65,8 @@ function LocalisedProviders({ children }: { children: React.ReactNode }) {
  * otherwise flash the login screen on every reload of a signed-in page.
  */
 function RoutedApplication() {
+  // Subscribed before the bootstrap starts, so the session it resolves arrives in its own language.
+  useApplyAccountLocale();
   const resolved = useSessionBootstrap();
 
   return resolved ? <RouterProvider router={router} /> : <SplashScreen />;

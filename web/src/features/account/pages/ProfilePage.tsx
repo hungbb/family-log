@@ -8,6 +8,7 @@ import { logoutAll } from '@/api/endpoints/auth.ts';
 import { MyClaims } from '@/features/claims';
 import { MyJoinRequests } from '@/features/members';
 import { useAuth } from '@/hooks/useAuth.ts';
+import { toSupportedLocale } from '@/i18n/locale.ts';
 import { applyApiError, toMessage } from '@/lib/apiErrors.ts';
 
 import { useProfile, useSessions, useUpdateProfile } from '../hooks/useProfile';
@@ -59,7 +60,7 @@ export function ProfilePage() {
   const onFinish = async (values: ProfileFormValues) => {
     try {
       await updateProfile.mutateAsync(values);
-      await i18n.changeLanguage(values.locale.startsWith('en') ? 'en' : 'vi');
+      await i18n.changeLanguage(toSupportedLocale(values.locale));
       void message.success(t('account.saved'));
     } catch (failure) {
       if (!applyApiError(failure, form)) {

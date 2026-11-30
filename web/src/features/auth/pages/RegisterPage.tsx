@@ -3,9 +3,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 
-import { login, register, type LocaleTag } from '../../../api/endpoints/auth';
+import { login, register } from '../../../api/endpoints/auth';
 import { useAuth } from '../../../hooks/useAuth';
 import { useRetranslateFormErrors } from '../../../hooks/useRetranslateFormErrors';
+import { toLocaleTag } from '../../../i18n/locale';
 import { applyApiError, toMessage, validateWithSchema } from '../../../lib/apiErrors';
 import { AuthLayout } from '../components/AuthLayout';
 import { Footer } from '../components/styles';
@@ -37,7 +38,7 @@ export function RegisterPage() {
     }
     setSubmitting(true);
     try {
-      await register({ ...parsed, locale: currentLocaleTag(i18n.language) });
+      await register({ ...parsed, locale: toLocaleTag(i18n.language) });
       startSession(await login({ email: parsed.email, password: parsed.password }));
       void message.success(t('auth.register.created'));
       void navigate('/', { replace: true });
@@ -99,9 +100,4 @@ export function RegisterPage() {
       </Form>
     </AuthLayout>
   );
-}
-
-/** The interface's current language, as the tag the API stores. */
-function currentLocaleTag(language: string): LocaleTag {
-  return language.startsWith('en') ? 'en-US' : 'vi-VN';
 }
